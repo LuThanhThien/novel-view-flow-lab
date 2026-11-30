@@ -1,0 +1,37 @@
+[
+  {
+    "file": "2013_05_28_drive_0010_sync_image_00.zip",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0010_sync_image_00.zip",
+    "bytes": 3334814632,
+    "etag": "\"33d6ec42484bdc7d32865ffce939fd1b-398\"",
+    "member_folder": "2013_05_28_drive_0010_sync/image_00/data_rect"
+  },
+  {
+    "file": "2013_05_28_drive_0010_sync_image_01.zip",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0010_sync_image_01.zip",
+    "bytes": 3306010606,
+    "etag": "\"2f2411a9e132a677c1f0250a3d6a22cc-395\"",
+    "member_folder": "2013_05_28_drive_0010_sync/image_01/data_rect"
+  },
+  {
+    "file": "2013_05_28_drive_0010_sync_image_02.zip",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0010_sync_image_02.zip",
+    "bytes": 10032959986,
+    "etag": "\"ca7a882eda5ca672ea71732476362d06-1197\"",
+    "member_folder": "2013_05_28_drive_0010_sync/image_02/data_rgb"
+  },
+  {
+    "file": "2013_05_28_drive_0010_sync_image_03.zip",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0010_sync_image_03.zip",
+    "bytes": 9964970767,
+    "etag": "\"c1e6e06fd50885a891926c71e2a7c6e7-1188\"",
+    "member_folder": "2013_05_28_drive_0010_sync/image_03/data_rgb"
+  },
+  {
+    "file": "2013_05_28_drive_0010_sync_velodyne.zip",
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_3d_raw/2013_05_28_drive_0010_sync_velodyne.zip",
+    "bytes": 5168423911,
+    "etag": "\"c6acf26f321a4877810284d769e7992e-617\"",
+    "member_folder": "2013_05_28_drive_0010_sync/velodyne_points/data"
+  }
+]

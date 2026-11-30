@@ -1,4 +1,4 @@
-"""Extract a continuous driving interval from the licensed KITTI-360 four-camera mirror."""
+"""Extract a driving interval from pinned KITTI-360 sensor archives."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -11,9 +11,11 @@ import tarfile
 import time
 from urllib.request import Request, urlopen
 import zipfile
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from prepare import ROOT, DEFAULT_CACHE
+from prepare_pandaset import RemoteZip
 
 PRESET = ROOT / "examples/streetnvs-kitti360-chase.json"
 CAMERAS = tuple(f"image_{i:02d}" for i in range(4))
@@ -60,22 +62,29 @@ class TarPrefix(io.RawIOBase):
         return data + self.read(size - len(data))
 
 
-def fetch_sensor(entry, root, cfg):
-    suffix = Path(entry["file"]).stem
-    sensor = suffix[-8:] if "image_" in suffix else "velodyne_points"
-    folder = root / "sensors" / sensor
-    folder.mkdir(parents=True, exist_ok=True)
-    marker = folder / "source.json"
-    ids = set(range(cfg["start"], cfg["end"] + 1, cfg["sensor_stride"]))
-    if marker.exists():
-        old = json.loads(marker.read_text())
-        if set(map(int, old["members"])) == ids and all(
-            (folder / i["name"]).is_file()
-            and hashlib.sha256((folder / i["name"]).read_bytes()).hexdigest()
-            == i["sha256"]
-            for i in old["members"].values()
-        ):
-            return
+def zip_members(entry, folder, ids):
+    remote = RemoteZip(url=entry["url"], size=entry["bytes"], etag=entry["etag"])
+    members = {}
+    suffix = ".bin" if folder.name == "velodyne_points" else ".png"
+    with zipfile.ZipFile(remote) as archive:
+        for frame in sorted(ids):
+            name = f"{frame:010d}{suffix}"
+            info = archive.getinfo(f"{entry['member_folder']}/{name}")
+            dest = folder / name
+            data = dest.read_bytes() if dest.exists() else b""
+            if len(data) != info.file_size or zlib.crc32(data) != info.CRC:
+                data = archive.read(info)
+                tmp = dest.with_suffix(".partial")
+                tmp.write_bytes(data)
+                tmp.replace(dest)
+            members[str(frame)] = {
+                "name": name,
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
+    return members
+
+
+def tar_members(entry, folder, ids, end):
     members = {}
     with tarfile.open(fileobj=TarPrefix(entry), mode="r|") as archive:
         for info in archive:
@@ -83,7 +92,7 @@ def fetch_sensor(entry, root, cfg):
             if not info.isfile() or not f.stem.isdigit():
                 continue
             idx = int(f.stem)
-            if idx > cfg["end"]:
+            if idx > end:
                 break
             if idx in ids:
                 data = archive.extractfile(info).read()
@@ -96,6 +105,29 @@ def fetch_sensor(entry, root, cfg):
                 }
                 if len(members) == len(ids):
                     break
+    return members
+
+
+def fetch_sensor(entry, root, cfg):
+    suffix = Path(entry["file"]).stem
+    sensor = suffix[-8:] if "image_" in suffix else "velodyne_points"
+    folder = root / "sensors" / sensor
+    folder.mkdir(parents=True, exist_ok=True)
+    marker = folder / "source.json"
+    ids = set(range(cfg["start"], cfg["end"] + 1, cfg["sensor_stride"]))
+    if marker.exists():
+        old = json.loads(marker.read_text())
+        if old["archive"] == entry and set(map(int, old["members"])) == ids and all(
+            (folder / i["name"]).is_file()
+            and hashlib.sha256((folder / i["name"]).read_bytes()).hexdigest()
+            == i["sha256"]
+            for i in old["members"].values()
+        ):
+            return
+    if "member_folder" in entry:
+        members = zip_members(entry, folder, ids)
+    else:
+        members = tar_members(entry, folder, ids, cfg["end"])
     if len(members) != len(ids):
         raise ValueError(f"Incomplete {sensor} stream: {len(members)} timestamps")
     marker.write_text(
@@ -136,7 +168,10 @@ def metadata(root, cache, seq):
 def acquire(cache, cfg):
     root = cache / "kitti360-chase" / cfg["sequence"]
     root.mkdir(parents=True, exist_ok=True)
-    entries = json.loads((ROOT / "kitti360-mirror.lock.json").read_text())
+    manifest = ROOT / cfg.get("sensor_manifest", "kitti360-mirror.lock.json")
+    entries = json.loads(manifest.read_text())
+    if any(cfg["sequence"] not in entry["file"] for entry in entries):
+        raise ValueError("Sensor manifest and experiment sequence must match")
     with ThreadPoolExecutor(max_workers=6) as ex:
         jobs = [ex.submit(fetch_sensor, e, root, cfg) for e in entries]
         jobs.append(ex.submit(metadata, root, cache, cfg["sequence"]))

@@ -1,0 +1,22 @@
+{
+  "dataset": "KITTI-360",
+  "sequence": "2013_05_28_drive_0010_sync",
+  "start": 3001,
+  "end": 3321,
+  "sensor_stride": 5,
+  "frames": 321,
+  "window": 81,
+  "width": 416,
+  "height": 256,
+  "rise_m": 4.5,
+  "pullback_m": 6.5,
+  "pitch_down_deg": 24,
+  "target_hfov_deg": 82,
+  "rise_frames": 38,
+  "steps": 20,
+  "guidance": 5.0,
+  "seed": 42,
+  "caption": "A stable elevated chase camera travels above, behind and slightly to the left of the recording vehicle along a city street in Karlsruhe. Tram rails run between buildings, with moving and parked cars, pedestrians and paved sidewalks.",
+  "sensor_manifest": "kitti360-city-sensors.lock.json",
+  "left_m": 1.5
+}

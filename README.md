@@ -118,6 +118,23 @@ uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.l
 .venv-zero/bin/python scripts/general/zero123.py --output work/zero-coffee
 ```
 
+## City street with a left-offset chase camera
+
+KITTI-360 drive `0010`, frames 3001–3321, follows a Karlsruhe street with tram rails, shops, sidewalks, pedestrians and parked and moving cars. The target camera moves 1.5 m left, 4.5 m up and 6.5 m back relative to the front camera, with a 24° downward pitch. Source images and scans come from the official dataset archives. The two front views are the published rectified images. The side views use the fisheye calibration. [KITTI-360 sensor descriptions](https://www.cvlibs.net/datasets/kitti-360/documentation.php)
+
+To reproduce on the same laptop, create the StreetNVS environment above and run these commands from the checkout. The first command verifies the model weights. Sensor acquisition reads just the selected members of five version-pinned ZIP archives. The offset step projects real LiDAR into the new target poses before sampling.
+
+```bash
+preset=examples/streetnvs-kitti360-city.json
+.venv-street/bin/python scripts/street/prepare_weights.py
+.venv-street/bin/python scripts/street/kitti_data.py --experiment "$preset"
+.venv-street/bin/python scripts/street/kitti_offset.py --experiment "$preset" --radius 2
+.venv-street/bin/python scripts/street/kitti_render.py --buffered --batch-guidance --resident-blocks 2 --sweep-radius 2 --experiment "$preset" --output work/kitti360-city-left
+.venv-street/bin/python scripts/check_outputs.py work/kitti360-city-left
+```
+
+StreetNVS uses a Wan 2.2 video diffusion transformer. It encodes reference images together with color, depth and visibility from LiDAR projected into the target view. Each transformer block has a parallel camera-attention branch that uses the relative directions of camera rays to associate a target patch with reference image patches. The network predicts a velocity update for the target video latent. In this preset, 20 updates per window precede the VAE’s decode to RGB. The four-window extension and reduced-memory inference settings are specific to this experiment. [Paper, Figure 3](https://arxiv.org/html/2606.01590v2#S3.F3) · [Authors’ implementation](https://github.com/StreetNVS/StreetNVS)
+
 ## Multiview driving experiment
 
 The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The full-cadence outputs contain 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
