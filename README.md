@@ -93,3 +93,27 @@ uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.l
 .venv-zero/bin/python scripts/general/prepare_models.py zero
 .venv-zero/bin/python scripts/general/zero123.py --output work/zero-coffee
 ```
+
+## Multiview driving experiment
+
+The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The intended output contains 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
+
+| Input to inference | How it is used |
+| --- | --- |
+| Front-left and front-right perspective cameras, left and right fisheyes | Four calibrated RGB reference images at the start of each window. Observations from all 65 measured times also supply colors for the LiDAR geometry. |
+| Velodyne LiDAR and camera calibration | Reproject the nearest measured sweep into each target camera. The model receives a sparse RGB image, visibility mask and depth at each output time. |
+| Ego poses and timestamps | Attach the virtual camera to the actual moving vehicle, and set the video playback rate from the elapsed capture time. |
+| Generated target image at each window boundary | Carry the elevated view into the next window. Only the first window begins with a recorded front image. |
+
+Use the StreetNVS environment from above. The model-specific download includes a 14.5 GB StreetNVS checkpoint, a 2.8 GB VAE and an 11.4 GB text encoder. The text encoder is shared with the other Wan experiments when the hashes match. Intermediate images, weights, MP4s and resumable windows are kept locally.
+
+```bash
+.venv-street/bin/python scripts/street/prepare_weights.py
+.venv-street/bin/python scripts/street/kitti_data.py
+.venv-street/bin/python scripts/street/kitti_scene.py
+.venv-street/bin/python scripts/street/kitti_render.py --output work/kitti360-chase
+```
+
+The four-camera KITTI-360 subset samples one in five timestamps. Native-rate camera poses supply the intermediate requested views. Moving objects are observed only at the sensor subset rate. The model was released with a Waymo example at 832 × 480. This transfer uses 320 × 192 and GPU weight paging for the 4 GiB laptop.
+
+**Data credit.** Yiyi Liao, Jun Xie and Andreas Geiger, *KITTI-360*. Generated KITTI-360 previews and comparisons use the source dataset’s CC BY-NC-SA 3.0 license. [Dataset documentation](https://www.cvlibs.net/datasets/kitti-360/documentation.php) · [Four-camera subset](https://huggingface.co/datasets/danny042/KITTI-360-fisheye) · [License](https://creativecommons.org/licenses/by-nc-sa/3.0/) · [StreetNVS authors](https://github.com/StreetNVS/StreetNVS)

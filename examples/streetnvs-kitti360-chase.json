@@ -1,0 +1,20 @@
+{
+  "dataset": "KITTI-360",
+  "sequence": "2013_05_28_drive_0000_sync",
+  "start": 502,
+  "end": 822,
+  "sensor_stride": 5,
+  "frames": 321,
+  "window": 81,
+  "width": 320,
+  "height": 192,
+  "rise_m": 4.5,
+  "pullback_m": 6.5,
+  "pitch_down_deg": 24,
+  "target_hfov_deg": 82,
+  "rise_frames": 38,
+  "steps": 20,
+  "guidance": 1.0,
+  "seed": 42,
+  "caption": "An elevated camera travels with the vehicle, looking forward and downward along a street in Karlsruhe, Germany."
+}

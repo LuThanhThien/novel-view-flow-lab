@@ -27,13 +27,17 @@ NAMES = [f"{i:02d}.jpg" for i in range(17)] + [
 class RemoteZip(io.RawIOBase):
     """Seek in an immutable ZIP using HTTP Range. Read ahead through small member headers."""
 
-    def __init__(self):
+    def __init__(
+        self, read_ahead=384 * 1024, url=ARCHIVE, size=ARCHIVE_SIZE, etag=None
+    ):
+        self.url, self.size, self.etag = url, size, etag
+        self.read_ahead = read_ahead
         self.position = 0
         self.cached_start = 0
         self.cached = b""
 
     def seek(self, offset, whence=os.SEEK_SET):
-        base = {os.SEEK_SET: 0, os.SEEK_CUR: self.position, os.SEEK_END: ARCHIVE_SIZE}[
+        base = {os.SEEK_SET: 0, os.SEEK_CUR: self.position, os.SEEK_END: self.size}[
             whence
         ]
         self.position = base + offset
@@ -49,19 +53,22 @@ class RemoteZip(io.RawIOBase):
 
     def read(self, size=-1):
         start = self.position
-        stop = ARCHIVE_SIZE if size < 0 else min(start + size, ARCHIVE_SIZE)
+        stop = self.size if size < 0 else min(start + size, self.size)
         if start >= stop:
             return b""
         if start < self.cached_start or stop > self.cached_start + len(self.cached):
-            end = min(ARCHIVE_SIZE, max(stop, start + 384 * 1024)) - 1
+            end = min(self.size, max(stop, start + self.read_ahead)) - 1
             req = Request(
-                f"{ARCHIVE}?range={start}-{end}",
-                headers={"Range": f"bytes={start}-{end}"},
+                self.url if self.etag else f"{self.url}?range={start}-{end}",
+                headers={
+                    "Range": f"bytes={start}-{end}",
+                    **({"If-Match": self.etag} if self.etag else {}),
+                },
             )
             for attempt in range(4):
                 try:
                     with urlopen(req, timeout=60) as response:
-                        expected = f"bytes {start}-{end}/{ARCHIVE_SIZE}"
+                        expected = f"bytes {start}-{end}/{self.size}"
                         if response.headers.get("Content-Range") != expected:
                             raise OSError("Unexpected archive range response")
                         data = response.read()

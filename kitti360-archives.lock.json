@@ -1,0 +1,52 @@
+[
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0000_sync_image_00.zip",
+    "bytes": 9667007087,
+    "etag": "\"0518beec86b9c8d81eec27ae8de2cafc-1153\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0000_sync_image_01.zip",
+    "bytes": 9619894240,
+    "etag": "\"8b3102fddc7888e89c5ed507635a4b9f-1147\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0000_sync_image_02.zip",
+    "bytes": 27194451099,
+    "etag": "\"5c1948afb0e7e1aa80c00a4a5812c083-3242\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/2013_05_28_drive_0000_sync_image_03.zip",
+    "bytes": 27132743690,
+    "etag": "\"c30cb0fb36ce1bef31b575edd70c2f2c-3235\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_3d_raw/2013_05_28_drive_0000_sync_velodyne.zip",
+    "bytes": 16071413502,
+    "etag": "\"442445fbe3558db8ffc5738a50fdef43-1916\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/data_timestamps_perspective.zip",
+    "bytes": 1116441,
+    "etag": "\"1aa6604d64126c8b12e23e984aba42c7\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_2d_raw/data_timestamps_fisheye.zip",
+    "bytes": 1115940,
+    "etag": "\"e7e01bf03a7107e2f65a997b423d408e\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/data_3d_raw/data_timestamps_velodyne.zip",
+    "bytes": 602122,
+    "etag": "\"d1c5540691a5756a9a021d5e889e7c7a\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/89a6bae3c8a6f789e12de4807fc1e8fdcf182cf4/data_poses.zip",
+    "bytes": 10683072,
+    "etag": "\"cdb491980234baf8530162f85891c62c-2\""
+  },
+  {
+    "url": "https://s3.eu-central-1.amazonaws.com/avg-projects/KITTI-360/384509ed5413ccc81328cf8c55cc6af078b8c444/calibration.zip",
+    "bytes": 2923,
+    "etag": "\"c9ca3554cde68c9b5e66484efb9dfda8\""
+  }
+]

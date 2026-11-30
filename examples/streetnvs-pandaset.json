@@ -1,0 +1,15 @@
+{
+  "dataset": "PandaSet",
+  "sequence": "001",
+  "frames": 49,
+  "width": 384,
+  "height": 224,
+  "fps": 10,
+  "rise_m": 4.0,
+  "pullback_m": 3.0,
+  "pitch_down_deg": 25.0,
+  "steps": 20,
+  "guidance": 5.0,
+  "seed": 42,
+  "caption": "A city intersection in daylight. A silver sedan is ahead of the recording car. Traffic lights hang above the street, with buildings and trees along the sidewalks."
+}

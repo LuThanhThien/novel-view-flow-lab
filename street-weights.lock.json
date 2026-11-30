@@ -1,0 +1,20 @@
+[
+  {
+    "file": "streetnvs.safetensors",
+    "bytes": 14519394608,
+    "sha256": "4430eb2435148760383a1283c56e5d01c2242a74a0d43671ecda797c96db6976",
+    "url": "https://huggingface.co/zfkuang/StreetNVS/resolve/d5e01da928cde3e0ba025abee050c66a0030bbeb/streetnvs.safetensors"
+  },
+  {
+    "file": "Wan2.2_VAE.pth",
+    "bytes": 2818839170,
+    "sha256": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36",
+    "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/resolve/921dbaf3f1674a56f47e83fb80a34bac8a8f203e/Wan2.2_VAE.pth"
+  },
+  {
+    "file": "models_t5_umt5-xxl-enc-bf16.pth",
+    "bytes": 11361920418,
+    "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d",
+    "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B/resolve/921dbaf3f1674a56f47e83fb80a34bac8a8f203e/models_t5_umt5-xxl-enc-bf16.pth"
+  }
+]
