@@ -1,0 +1,8 @@
+[
+    {
+        "file": "recammaster/step20000.ckpt",
+        "bytes": 2981094906,
+        "sha256": "352ac47a24781202dee2addaafa0d2bddfaea7b1847ff45faa26f1bceec5b5d4",
+        "url": "https://huggingface.co/KwaiVGI/ReCamMaster-Wan2.1/resolve/4f3f7391743dfd25067ab27e0f1eb8928d11b91d/step20000.ckpt"
+    }
+]

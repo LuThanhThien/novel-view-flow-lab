@@ -1,6 +1,7 @@
 """Obtain the pinned FlashRender implementation and integrity-checked model files."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -43,11 +44,18 @@ def prepare(cache, with_final=False):
     for entry in json.loads((ROOT / "weights.lock.json").read_text()):
         if entry.get("stage") == 3 and not with_final:
             continue
-        path = cache / "weights" / entry["file"]
+        ensure_weight(cache, entry)
+
+
+def ensure_weight(cache, entry):
+    path = cache / "weights" / entry["file"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Serialize writers for each resumable download. Independent files can run concurrently.
+    with path.with_name(path.name + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         if verify(path, entry):
             print(f"Verified {entry['file']}", flush=True)
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
+            return
         partial = path.with_name(path.name + ".partial")
         # A corrupt completed partial cannot be fixed by a range request.
         if (

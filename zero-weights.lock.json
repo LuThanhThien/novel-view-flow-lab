@@ -1,0 +1,104 @@
+[
+  {
+    "file": "zero123plus-v1.1/feature_extractor_clip/preprocessor_config.json",
+    "bytes": 466,
+    "sha256": "205d45875859846dc1ca211b9a19f5db72f47e953b396954ee34d48d8e95c3c6",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/feature_extractor_clip/preprocessor_config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/feature_extractor_vae/preprocessor_config.json",
+    "bytes": 369,
+    "sha256": "4fe6c317c287d93865e9322c3a6f5dfe9c5353e489ded6597d47c58e967f9664",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/feature_extractor_vae/preprocessor_config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/model_index.json",
+    "bytes": 2569,
+    "sha256": "3206ddfe5ce833dfa8c3a5349c8f038ff28938f337d67174f5c21a924ff49022",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/model_index.json"
+  },
+  {
+    "file": "zero123plus-v1.1/scheduler/scheduler_config.json",
+    "bytes": 357,
+    "sha256": "0f030b57bcc50859ef7df7a1da943cdbf6f4a58037f3e05e3b66e5a0ec866ce1",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/scheduler/scheduler_config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/text_encoder/config.json",
+    "bytes": 714,
+    "sha256": "1fb5b36123cf70a8cb6b42b621d9a0785f46312d0ec44dc6cd0c01f9e9cca429",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/text_encoder/config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/text_encoder/pytorch_model.bin",
+    "bytes": 680904225,
+    "sha256": "f2a06cf32cf585d03b55fef302142a5321b761ec440113925f64f4ceaffc7730",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/text_encoder/pytorch_model.bin"
+  },
+  {
+    "file": "zero123plus-v1.1/tokenizer/merges.txt",
+    "bytes": 524619,
+    "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/tokenizer/merges.txt"
+  },
+  {
+    "file": "zero123plus-v1.1/tokenizer/special_tokens_map.json",
+    "bytes": 460,
+    "sha256": "f118ab3a983206e4f32583448de6bd6aae4ee21869135cef1f5848a753cdaab6",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/tokenizer/special_tokens_map.json"
+  },
+  {
+    "file": "zero123plus-v1.1/tokenizer/tokenizer_config.json",
+    "bytes": 737,
+    "sha256": "19d7b034cb0cc3ce9766c2231373ab8aa8991fc72e2c8f76558bfaae3de0d563",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/tokenizer/tokenizer_config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/tokenizer/vocab.json",
+    "bytes": 1059962,
+    "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/tokenizer/vocab.json"
+  },
+  {
+    "file": "zero123plus-v1.1/unet/config.json",
+    "bytes": 1764,
+    "sha256": "ebbb2edcc8bac905b4d9e4eec9dff1271767b1c8f2145ef240e7cb632701d76d",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/unet/config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/unet/diffusion_pytorch_model.bin",
+    "bytes": 1732113253,
+    "sha256": "d5dce4ff236a33f9038605fa66b8d9366803ecfc1e896c6fbd9350d9f36c0f11",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/unet/diffusion_pytorch_model.bin"
+  },
+  {
+    "file": "zero123plus-v1.1/vae/config.json",
+    "bytes": 625,
+    "sha256": "714fee6efac596933eddf73c2516f5676dc0c90f4288265439f7b401b7282169",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/vae/config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/vae/diffusion_pytorch_model.bin",
+    "bytes": 167407857,
+    "sha256": "7cfdd672df17db3283633acb3721afc7735927293c2d3bd2bf64939a6dcd950e",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/vae/diffusion_pytorch_model.bin"
+  },
+  {
+    "file": "zero123plus-v1.1/vision_encoder/config.json",
+    "bytes": 579,
+    "sha256": "47ae883df5651797f1909f76cadb32ce63e017c3d418fad9b11f5a1c7502f20a",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/vision_encoder/config.json"
+  },
+  {
+    "file": "zero123plus-v1.1/vision_encoder/pytorch_model.bin",
+    "bytes": 1264335601,
+    "sha256": "0c626d61a7660d2f86a1f0b5f74f513f93789a99469f1af641cc1f77810427f7",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-v1.1/resolve/36df7de980afd15f80b2e1a4e9a920d7020e2654/vision_encoder/pytorch_model.bin"
+  },
+  {
+    "file": "zero123plus-code/pipeline.py",
+    "bytes": 15750,
+    "sha256": "d33babc5d138b832294da9e18496c52d0ea7006b47464d4e5b1bd60cd7e37acd",
+    "url": "https://huggingface.co/sudo-ai/zero123plus-pipeline/resolve/983e66d28a3637ddd8e3e2fd8165cdff32230872/pipeline.py"
+  }
+]

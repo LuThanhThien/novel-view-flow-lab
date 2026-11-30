@@ -63,18 +63,27 @@ def camera_inputs(source, target, intrinsics):
     )
 
 
-def paired_frame(left, right, source_label):
+def paired_frame(left, right, source_label, model_label):
     w, h = left.size
     canvas = Image.new("RGB", (2 * w, h + 24), "#172834")
     draw = ImageDraw.Draw(canvas)
     draw.text((8, 5), source_label, fill="white")
-    draw.text((w + 8, 5), "FlashRender | target camera", fill="white")
+    draw.text((w + 8, 5), model_label, fill="white")
     canvas.paste(left, (0, 24))
     canvas.paste(right, (w, 24))
     return canvas
 
 
-def write_outputs(folder, sources, frames, fps, source_label):
+def write_outputs(
+    folder,
+    sources,
+    frames,
+    fps,
+    source_label,
+    model_label="FlashRender | target camera",
+    preview_stride=1,
+    preview_width=None,
+):
     with imageio.get_writer(
         folder / "generated.mp4",
         fps=fps,
@@ -84,15 +93,21 @@ def write_outputs(folder, sources, frames, fps, source_label):
     ) as writer:
         for frame in frames:
             writer.append_data(np.asarray(frame))
-    pairs = [
-        paired_frame(source, frame, source_label)
-        for source, frame in zip(sources, frames, strict=True)
-    ]
+    pairs = []
+    for i, (source, frame) in enumerate(zip(sources, frames, strict=True)):
+        if i % preview_stride:
+            continue
+        if preview_width:
+            size = (preview_width, round(frame.height * preview_width / frame.width))
+            source, frame = (
+                im.resize(size, Image.Resampling.LANCZOS) for im in (source, frame)
+            )
+        pairs.append(paired_frame(source, frame, source_label, model_label))
     pairs[0].save(
         folder / "preview.gif",
         save_all=True,
         append_images=pairs[1:],
-        duration=round(1000 / fps),
+        duration=round(1000 * preview_stride / fps),
         loop=0,
         optimize=True,
     )

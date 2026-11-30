@@ -6,3 +6,4 @@ work/
 *.mov
 *.webm
 weights/
+.venv-*/

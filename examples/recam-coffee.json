@@ -1,0 +1,14 @@
+{
+  "image": "coffee.png",
+  "caption": "A reddish brown ceramic coffee cup sits on a matching saucer with a metal teaspoon on a wooden table.",
+  "negative_prompt": "oversaturated, overexposed, blurry, subtitles, text, low resolution, JPEG compression artifacts",
+  "frames": 9,
+  "width": 832,
+  "height": 480,
+  "fps": 5,
+  "seed": 0,
+  "guidance": 5.0,
+  "steps": 50,
+  "camera": 9,
+  "trajectory_end_frame": 40
+}

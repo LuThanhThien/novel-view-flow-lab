@@ -75,3 +75,21 @@ The longer photo preset uses the same final checkpoint. [Cat run record](results
 ```bash
 .venv/bin/python scripts/infer.py --experiment examples/cat-orbit.json --output work/cat-orbit
 ```
+
+## Reproduce the other two general models
+
+ReCamMaster uses the authors’ Wan2.1 camera-conditioned checkpoint, their arc-left camera matrices and a nine-frame static source video made from the same coffee photograph. Zero123++ uses an isolated object cut from that image. Its six outputs are fixed viewpoints displayed in a slideshow. Each experiment uses a separate Python environment.
+
+```bash
+uv venv --python 3.11.15 .venv-street
+uv pip install --python .venv-street/bin/python --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
+uv pip install --python .venv-street/bin/python -r requirements-street-linux-cu128.lock
+.venv-street/bin/python scripts/general/prepare_models.py recam
+.venv-street/bin/python scripts/general/recam.py --output work/recam-coffee
+
+uv venv --python 3.11.15 .venv-zero
+uv pip install --python .venv-zero/bin/python --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
+uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.lock
+.venv-zero/bin/python scripts/general/prepare_models.py zero
+.venv-zero/bin/python scripts/general/zero123.py --output work/zero-coffee
+```
