@@ -4,15 +4,23 @@ Can a laptop GPU generate a new camera view using a published camera-conditioned
 
 ## Four-camera driving result
 
-StreetNVS generated a continuous elevated chase view over a **273.3 m KITTI-360 drive**, using real stereo and side-fisheye camera images, measured poses and Velodyne LiDAR. The recorded interval spans **33.37 seconds**. The H.264 file contains **321 frames at 9.59 FPS**, including the final frame’s display time (33.48 s). The 65 observed sensor timestamps are distinct from the 321 target poses.
+**For a presentation, play `work/kitti360-chase-dense/comparison.mp4`.** It shows the four measured cameras beside a 416 × 256 neural chase view. The clean output is `work/kitti360-chase-dense/generated.mp4`. Both videos contain 321 verified frames at 9.59 FPS. They cover 33.37 seconds of recorded time and 273.3 m of driving in Karlsruhe. The MP4 lasts 33.48 seconds including the final frame’s display time.
 
-On a 4 GiB RTX 3050 Laptop GPU, four overlapping 81-frame windows took **50 min 34 s** of inference including model loads, **40 flow-network calls** and **2,406 MiB** peak PyTorch allocation. Both the clean video and the four-camera comparison were decoded end to end. The camera rises, looks down and follows the road. The ego vehicle is not clearly visible. Roadside textures stretch, and buildings and traffic can become indistinct. Treat this as a learned viewpoint demonstration. The apparent positions of individual objects can be unreliable.
+![Four measured KITTI-360 cameras beside the generated elevated chase view](results/kitti360-chase-dense/preview.gif)
 
-![Four measured cameras beside the generated elevated view, a short real-time excerpt](results/kitti360-chase/preview.gif)
+The two front cameras, two side fisheyes and a Velodyne scanner supply observations at **65 synchronized timestamps**. KITTI-360 supplies **321 measured vehicle poses** to place the requested camera. It starts at the front camera, rises 4.5 m, moves back 6.5 m and pitches down 24°. StreetNVS uses flow matching to synthesize the output. It receives four camera images directly at each window start, plus RGB, visibility and depth projected into every target viewpoint.
 
-Full local videos: `work/kitti360-chase/comparison.mp4` and `work/kitti360-chase/generated.mp4`. The camera-and-LiDAR conditioning video is `work/kitti360-inputs.mp4`. [Run record](results/kitti360-chase/run.json) · [Reproduce this drive](#multiview-driving-experiment) · [KITTI-360 attribution and license](https://huggingface.co/datasets/danny042/KITTI-360-fisheye)
+| Local experiment on the 4 GiB RTX 3050 Laptop | Generated frames | Flow-network forwards | Inference including model loads | Peak PyTorch GPU allocation |
+| --- | --- | ---: | ---: | ---: |
+| [Full-cadence, denser geometry](results/kitti360-chase-dense/) | 321 at 416 × 256, 9.59 FPS | 80, two guidance predictions per forward | 38 min 31 s | 2,751 MiB |
+| [Denser geometry, wider time spacing](results/kitti360-chase-detail/) | 81 at 416 × 256, 2.40 FPS | 20, two predictions per forward | 6 min 19 s | 2,751 MiB |
+| [First run, nearest LiDAR sweep](results/kitti360-chase/) | 321 at 320 × 192, 9.59 FPS | 40, one prediction per forward | 50 min 34 s | 2,406 MiB |
 
-The 416 × 256 comparison covers the same drive in one 81-frame window at 2.40 FPS. It took **6 min 19 s** with 20 batched flow calls and 2,751 MiB peak allocation. The roadway and curbs stay more legible through the turns, while the scene edges still blur and the capture vehicle’s roof is absent. The wider spacing between target poses is visible during playback. [Short GIF and run record](results/kitti360-chase-detail/) · [Reproduce the higher-resolution variant](#additional-inference-presets)
+The full-cadence dense result keeps curbs and turns legible where the first run often smears the roadside. Compare the same camera pose about 16.7 seconds in. The generated road can look too narrow, image edges warp, and the capture vehicle’s body is absent. Each clip is an inferred viewpoint with no recorded overhead ground truth.
+
+The dense run fills missing pixels from up to four neighboring measured sweeps, increasing mean input coverage from 43.9% to 75.4% at 416 × 256. Moving objects can occupy different positions across these sweeps. The runs also differ in resolution, sampling, guidance and weight paging. Timings are individual laptop observations. During the last dense window, read-only checkpoint file-cache pages were released under host memory pressure. Data retrieval, preparation and final MP4/GIF encoding are outside the reported inference times.
+
+The four-window runs reuse the preceding generated endpoint to continue the chase. The 81-frame comparison covers the same drive in one window at a lower sampling cadence. The input-only comparison is `work/kitti360-inputs.mp4`. A fresh Git checkout verified the published input fingerprints against the cached dataset. [Data preparation](#multiview-driving-experiment) · [Dense inference commands](#additional-inference-presets) · [Tested runner revision](https://github.com/LuThanhThien/novel-view-flow-lab/tree/d7d2734) · [KITTI-360 attribution and license](https://huggingface.co/datasets/danny042/KITTI-360-fisheye)
 
 ## Local GPU results
 
@@ -112,7 +120,7 @@ uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.l
 
 ## Multiview driving experiment
 
-The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The completed output contains 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
+The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The full-cadence outputs contain 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
 
 | Input to inference | How it is used |
 | --- | --- |
