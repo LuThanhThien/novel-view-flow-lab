@@ -28,6 +28,10 @@ from scene import json_file
 
 def run(args):
     cfg = json_file(args.experiment)
+    if args.steps is not None:
+        if args.steps < 1:
+            raise ValueError("Sampling steps must be positive")
+        cfg["steps"] = args.steps
     data = args.cache / "data/street-conditions" / args.experiment.stem
     camera = json_file(data / "camera.json")
     n, window, w, h = cfg["frames"], cfg["window"], cfg["width"], cfg["height"]
@@ -48,6 +52,7 @@ def run(args):
             + torch.__version__
             + torch.cuda.get_device_name()
             + str(args.resident_blocks)
+            + str(cfg["steps"])
         ).encode()
         + args.experiment.read_bytes()
         + Path(__file__).read_bytes()
@@ -226,6 +231,9 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--experiment", type=Path, default=PRESET)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--steps", type=int, help="Sampling steps per window, overriding the preset"
+    )
     p.add_argument("--resident-blocks", type=int, choices=range(31), default=3)
     with torch.inference_mode():
         run(p.parse_args())
