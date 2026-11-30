@@ -1,8 +1,8 @@
 {
   "dataset": "KITTI-360",
   "sequence": "2013_05_28_drive_0000_sync",
-  "start": 502,
-  "end": 822,
+  "start": 501,
+  "end": 821,
   "sensor_stride": 5,
   "frames": 321,
   "window": 81,

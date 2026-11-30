@@ -3,30 +3,40 @@
     "url": "https://huggingface.co/datasets/danny042/KITTI-360-fisheye/resolve/72ddac7286a5f29269985463cea5a981bcb05644/data_2d_raw/2013_05_28_drive_0000_sync_image_00.tar",
     "file": "data_2d_raw/2013_05_28_drive_0000_sync_image_00.tar",
     "bytes": 1944156160,
-    "sha256": "55c24c51afe6452d854c339aa2dbc74296ed20ccdecef2ac68ddee074a305c07"
+    "sha256": "55c24c51afe6452d854c339aa2dbc74296ed20ccdecef2ac68ddee074a305c07",
+    "start_header_byte": 70777856,
+    "start_header_frame": 401
   },
   {
     "url": "https://huggingface.co/datasets/danny042/KITTI-360-fisheye/resolve/72ddac7286a5f29269985463cea5a981bcb05644/data_2d_raw/2013_05_28_drive_0000_sync_image_01.tar",
     "file": "data_2d_raw/2013_05_28_drive_0000_sync_image_01.tar",
     "bytes": 1934827520,
-    "sha256": "dc552afe68c12bbed060b3ec051df8cb03ce6aa6d7c19b17bc0f9f7633b2c25b"
+    "sha256": "dc552afe68c12bbed060b3ec051df8cb03ce6aa6d7c19b17bc0f9f7633b2c25b",
+    "start_header_byte": 70275584,
+    "start_header_frame": 406
   },
   {
     "url": "https://huggingface.co/datasets/danny042/KITTI-360-fisheye/resolve/72ddac7286a5f29269985463cea5a981bcb05644/data_2d_raw/2013_05_28_drive_0000_sync_image_02.tar",
     "file": "data_2d_raw/2013_05_28_drive_0000_sync_image_02.tar",
     "bytes": 5503989760,
-    "sha256": "3321343804cf0756d6b6582a80f48c576c984160bfb8b21600a35f7ade91f847"
+    "sha256": "3321343804cf0756d6b6582a80f48c576c984160bfb8b21600a35f7ade91f847",
+    "start_header_byte": 198926336,
+    "start_header_frame": 431
   },
   {
     "url": "https://huggingface.co/datasets/danny042/KITTI-360-fisheye/resolve/72ddac7286a5f29269985463cea5a981bcb05644/data_2d_raw/2013_05_28_drive_0000_sync_image_03.tar",
     "file": "data_2d_raw/2013_05_28_drive_0000_sync_image_03.tar",
     "bytes": 5487093760,
-    "sha256": "30abded1a1fa615e093b90e9a96c74f3595b05670fb91263d301c3c0d6a1c0cd"
+    "sha256": "30abded1a1fa615e093b90e9a96c74f3595b05670fb91263d301c3c0d6a1c0cd",
+    "start_header_byte": 198970368,
+    "start_header_frame": 421
   },
   {
     "url": "https://huggingface.co/datasets/danny042/KITTI-360-fisheye/resolve/72ddac7286a5f29269985463cea5a981bcb05644/data_3d_raw/2013_05_28_drive_0000_sync.tar",
     "file": "data_3d_raw/2013_05_28_drive_0000_sync.tar",
     "bytes": 4305418240,
-    "sha256": "24d43d2c9af3828f8e8797d66273cff7c3c87b861cbd6a251833c9eddd5eceda"
+    "sha256": "24d43d2c9af3828f8e8797d66273cff7c3c87b861cbd6a251833c9eddd5eceda",
+    "start_header_byte": 155007488,
+    "start_header_frame": 431
   }
 ]

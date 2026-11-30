@@ -222,6 +222,8 @@ def run(args):
             rgb_points_by_camera=camera["colored_points_by_camera"],
             geometry_inputs_sha256=camera["fingerprint"],
             pose_samples=camera["measured_ego_poses"],
+            camera_path_m=camera["camera_path_m"],
+            max_sensor_offset_ms=camera["max_sensor_offset_ms"],
             dataset_credit="KITTI-360, Liao, Xie and Geiger. CC BY-NC-SA 3.0. Novel viewpoint synthesis from four cameras and LiDAR.",
             preview_target_frames=[start_preview, preview_end - 1],
             sensor_policy="nearest measured sweep in capture time",

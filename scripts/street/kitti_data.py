@@ -24,7 +24,7 @@ class TarPrefix(io.RawIOBase):
 
     def __init__(self, entry):
         self.entry = entry
-        self.next_offset = 0
+        self.next_offset = entry.get("start_header_byte", 0)
         self.buffer = io.BytesIO()
 
     def read(self, size):
@@ -83,6 +83,8 @@ def fetch_sensor(entry, root, cfg):
             if not info.isfile() or not f.stem.isdigit():
                 continue
             idx = int(f.stem)
+            if idx > cfg["end"]:
+                break
             if idx in ids:
                 data = archive.extractfile(info).read()
                 temp = folder / (f.name + ".partial")

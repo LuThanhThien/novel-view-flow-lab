@@ -169,6 +169,29 @@ def prepare(cache, experiment):
         ego[:, i, 3] = np.interp(times, pose_times, known[:, i, 3])
     poses, velo, intrinsics, maps = rig(root, files, width, height)
     camera0 = ego @ poses["image_00"]
+    reference = np.loadtxt(next(metadata.rglob("cam0_to_world.txt")))
+    actual = reference[np.isin(reference[:, 0], ids)]
+    front_xyz = actual[:, 1:].reshape(-1, 4, 4)[:, :3, 3]
+    error = np.linalg.norm(
+        camera0[actual[:, 0].astype(int) - ids[0], :3, 3] - front_xyz, axis=1
+    )
+    if len(error) == 0 or error.max() > 0.02:
+        raise ValueError(
+            "Reconstructed front-camera poses disagree with the published trajectory"
+        )
+    sensor_offsets_ms = {}
+    front_times = np.array(
+        [times_text[i] for i in measurements], dtype="datetime64[ns]"
+    )
+    for clock_file in metadata.rglob("timestamps.txt"):
+        sensor = clock_file.parent.name
+        if sensor in files:
+            ticks = clock_file.read_text().splitlines()
+            other = np.array([ticks[i] for i in measurements], dtype="datetime64[ns]")
+            sensor_offsets_ms[sensor] = float(
+                np.max(np.abs((other - front_times) / np.timedelta64(1, "ms")))
+            )
+
     x = np.clip(np.arange(len(ids)) / cfg["rise_frames"], 0, 1)
     blend = x * x * (3 - 2 * x)
     offsets = np.repeat(np.eye(4)[None], len(ids), axis=0)
@@ -253,6 +276,11 @@ def prepare(cache, experiment):
             timestamps_seconds=times.tolist(),
             depth_range_m=[near, far],
             colored_points_by_camera=dict(zip(CAMERAS, colors_used.tolist())),
+            camera_path_m=float(
+                np.linalg.norm(np.diff(camera0[:, :3, 3], axis=0), axis=1).sum()
+            ),
+            front_pose_max_translation_error_m=float(error.max()),
+            max_sensor_offset_ms=sensor_offsets_ms,
             measured_ego_poses=int(np.isin(ids, valid).sum()),
         )
         (stage / "camera.json").write_text(json.dumps(record) + "\n")
