@@ -12,6 +12,8 @@ On a 4 GiB RTX 3050 Laptop GPU, four overlapping 81-frame windows took **50 min 
 
 Full local videos: `work/kitti360-chase/comparison.mp4` and `work/kitti360-chase/generated.mp4`. The camera-and-LiDAR conditioning video is `work/kitti360-inputs.mp4`. [Run record](results/kitti360-chase/run.json) · [Reproduce this drive](#multiview-driving-experiment) · [KITTI-360 attribution and license](https://huggingface.co/datasets/danny042/KITTI-360-fisheye)
 
+The 416 × 256 comparison covers the same drive in one 81-frame window at 2.40 FPS. It took **6 min 19 s** with 20 batched flow calls and 2,751 MiB peak allocation. The roadway and curbs stay more legible through the turns, while the scene edges still blur and the capture vehicle’s roof is absent. The wider spacing between target poses is visible during playback. [Short GIF and run record](results/kitti360-chase-detail/) · [Reproduce the higher-resolution variant](#additional-inference-presets)
+
 ## Local GPU results
 
 | Input and requested view | FlashRender checkpoint | Output | End-to-end run | Peak PyTorch allocation |
@@ -142,6 +144,7 @@ The completed six-view object preset below uses the authors’ 640 × 960 grid (
 .venv-street/bin/python scripts/street/kitti_scene.py --experiment examples/streetnvs-kitti360-chase-detail.json
 .venv-street/bin/python scripts/street/fuse_kitti_sweeps.py --experiment examples/streetnvs-kitti360-chase-detail.json
 .venv-street/bin/python scripts/street/kitti_render.py --buffered --batch-guidance --frame-stride 4 --resident-blocks 2 --sweep-radius 2 --experiment examples/streetnvs-kitti360-chase-detail.json --output work/kitti360-chase-detail
+.venv-street/bin/python scripts/street/kitti_render.py --buffered --batch-guidance --resident-blocks 2 --sweep-radius 2 --experiment examples/streetnvs-kitti360-chase-detail.json --output work/kitti360-chase-dense
 ```
 
 To verify a local output, pass its directory to the checker. It checks the saved artifact hashes, decodes every MP4 frame and verifies the generated dimensions and frame count.
