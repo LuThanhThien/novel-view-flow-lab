@@ -55,6 +55,11 @@ def prepare(cache):
         ):
             partial.unlink()
         if not verify(partial, entry):
+            completed = partial.stat().st_size if partial.exists() else 0
+            print(
+                f"Fetching {entry['file']} ({(entry['bytes']-completed)/1e9:.2f} GB remaining)",
+                flush=True,
+            )
             fetch_ranges(entry["url"], partial, entry["bytes"])
         if not verify(partial, entry):
             raise RuntimeError(

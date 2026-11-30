@@ -15,7 +15,13 @@ The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM.
 | Generative Camera Dolly | ECCV 2024 oral. A video and relative camera transform condition Stable Video Diffusion. [Authors’ project](https://gcd.cs.columbia.edu/) | Strong video reference, lower priority than an actual flow-based run on this machine. |
 | ViewCrafter | Video diffusion with camera control. The authors list 18.3 GB for a 16-frame preset. [Authors’ memory table](https://github.com/Drexubery/ViewCrafter) | The published preset exceeds this laptop’s VRAM. |
 
-Model files and environments live outside this repository. Generated media and exact run settings will accompany completed runs.
+## Driving-specific candidates
+
+| Model | What it generates | Experiment decision |
+| --- | --- | --- |
+| StreetNVS | A photorealistic video along a new camera trajectory from surround-view cameras, calibrated poses and sparse LiDAR. The paper describes its flow-matching objective. The public Waymo example supports a bird’s-eye path. [Paper](https://arxiv.org/html/2606.01590v2) · [Authors’ inference commands](https://github.com/StreetNVS/StreetNVS#2-extreme-novel-view-synthesis) · [Weights](https://huggingface.co/zfkuang/StreetNVS) | Closest driving-specific reference. The authors recommend at least 64 GB VRAM for their 81-frame example and require separately obtained Waymo data. |
+| FlashRender on PandaSet | Apply camera-controlled MeanFlow to real front-camera frames, their measured camera poses and a specified virtual camera path. [Model](https://github.com/byeongjun-park/FlashRender) · [PandaSet devkit](https://github.com/scaleapi/pandaset-devkit) | Practical laptop experiment. Commands and output belong to this transfer experiment. |
+| OpenLongTail | Flow-based synthesis of five additional rig cameras from a forward-facing driving clip. [Authors’ project](https://openlongtail.github.io/) · [Release](https://github.com/phai-lab/OpenLongTail) | Relevant for surround views. Its released target cameras are mounted on the vehicle. |
 
 ## Reproduce the laptop experiment
 
@@ -24,7 +30,7 @@ Use Linux or WSL2, a CUDA-capable NVIDIA driver, Python 3.11, Git and uv. Keep a
 ```bash
 git clone https://github.com/LuThanhThien/novel-view-flow-lab.git
 cd novel-view-flow-lab
-uv venv --python 3.11 .venv
+uv venv --python 3.11.15 .venv
 uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
 uv pip install --python .venv/bin/python -r requirements-linux-cu128.lock
 .venv/bin/python scripts/prepare.py

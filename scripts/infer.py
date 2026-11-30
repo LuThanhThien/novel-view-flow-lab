@@ -188,6 +188,13 @@ def run(args):
         torch=torch.__version__,
         cuda_runtime=torch.version.cuda,
         gpu=torch.cuda.get_device_name(),
+        compute_capability=list(torch.cuda.get_device_capability()),
+        device_memory_mib=round(
+            torch.cuda.get_device_properties(0).total_memory / 2**20
+        ),
+        weight_manifest_sha256=hashlib.sha256(
+            (ROOT / "weights.lock.json").read_bytes()
+        ).hexdigest(),
         python=platform.python_version(),
         resident_blocks=args.resident_blocks,
         model_calls=cfg["steps"],
@@ -200,6 +207,11 @@ def run(args):
         finished = Path(staging) / "complete"
         finished.mkdir()
         write_outputs(finished, img, frames, cfg["fps"])
+        for filename in ("generated.mp4", "preview.gif", "last-frame.png"):
+            with (finished / filename).open("rb") as artifact:
+                record.setdefault("artifact_sha256", {})[filename] = (
+                    hashlib.file_digest(artifact, "sha256").hexdigest()
+                )
         (finished / "run.json").write_text(json.dumps(record, indent=2) + "\n")
         finished.rename(out)
     log(f"Wrote {len(frames)} generated frames to {out}")
