@@ -133,3 +133,9 @@ The six-view object preset below uses the authors’ 640 × 960 grid (six 320 ×
 .venv-street/bin/python scripts/street/fuse_kitti_sweeps.py --experiment examples/streetnvs-kitti360-chase-detail.json
 .venv-street/bin/python scripts/street/kitti_render.py --buffered --batch-guidance --frame-stride 4 --resident-blocks 2 --sweep-radius 2 --experiment examples/streetnvs-kitti360-chase-detail.json --output work/kitti360-chase-detail
 ```
+
+To verify a local output, pass its directory to the checker. It checks the saved artifact hashes, decodes every MP4 frame and verifies the generated dimensions and frame count.
+
+```bash
+.venv/bin/python scripts/check_outputs.py work/coffee-orbit work/kitti360-chase
+```
