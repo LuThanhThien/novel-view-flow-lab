@@ -35,6 +35,8 @@ def run(args):
             raise ValueError("Sampling steps must be positive")
         cfg["steps"] = args.steps
     data = args.cache / "data/street-conditions" / args.experiment.stem
+    if args.sweep_radius:
+        data = data.with_name(f"{data.name}-sweeps{args.sweep_radius}")
     camera = json_file(data / "camera.json")
     n, window, w, h = cfg["frames"], cfg["window"], cfg["width"], cfg["height"]
     if (
@@ -232,7 +234,10 @@ def run(args):
             max_sensor_offset_ms=camera["max_sensor_offset_ms"],
             dataset_credit="KITTI-360, Liao, Xie and Geiger. CC BY-NC-SA 3.0. Novel viewpoint synthesis from four cameras and LiDAR.",
             preview_target_frames=[start_preview, preview_end - 1],
-            sensor_policy="nearest measured sweep in capture time",
+            sensor_policy=camera.get("geometry_fusion", {}).get(
+                "source", "nearest measured sweep in capture time"
+            ),
+            geometry_fusion=camera.get("geometry_fusion"),
             weights_manifest_sha256=hashlib.sha256(
                 (ROOT / "street-weights.lock.json").read_bytes()
             ).hexdigest(),
@@ -253,6 +258,12 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--experiment", type=Path, default=PRESET)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--sweep-radius",
+        type=int,
+        default=0,
+        help="Use the matching adjacent-sweep geometry from fuse_kitti_sweeps.py",
+    )
     p.add_argument(
         "--frame-stride",
         type=int,
