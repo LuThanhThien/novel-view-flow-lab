@@ -1,0 +1,18 @@
+# Novel View Flow Lab
+
+Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? This repository starts with a single non-driving scene, pretrained weights and inference only.
+
+## Candidate models
+
+The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM. Its WSL environment has roughly 3.7 GiB of host memory and 1 GiB of swap. The classifications below are feasibility estimates before local inference.
+
+| Candidate | Evidence and input | Decision for this GPU |
+| --- | --- | --- |
+| FlashRender | Camera-controlled video MeanFlow. The authors publish the source, three checkpoints, a bear clip and a four-call sampler. The Stage 2 checkpoint is a 1.58 GB update to a 3.23 GB base. [Code](https://github.com/byeongjun-park/FlashRender) · [Weights](https://huggingface.co/byeongjun-park/FlashRender) | First choice by method. The reference loader also opens a large captioner, text encoder and image encoder. Try a short clip, known source pose, supplied caption, stage-by-stage CUDA inference and memory-mapped weights. |
+| FlowR | ICCV 2025 highlight. Flow matching refines sparse Gaussian-splat renders with camera rays. [Paper and authors’ code](https://github.com/tobiasfshr/flowr) | Consider the generation stage on prepared renders. Reconstructing a new scene with the standard full pipeline also involves scene fitting. |
+| GeodesicNVS | CVPR 2026. Pose-conditioned data-to-data flow for novel views. [Paper](https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_GeodesicNVS_Probability_Density_Geodesic_Flow_Matching_for_Novel_View_Synthesis_CVPR_2026_paper.pdf) · [Authors’ project](https://xuqinwang.github.io/geodesicNVS.github.io/) | Good paper match. A usable official pretrained checkpoint was not verified in the linked release. |
+| Zero-1-to-3 | ICCV 2023. A single object image plus relative camera elevation, azimuth and distance condition a latent diffusion model. [Authors’ project](https://zero123.cs.columbia.edu/) | Plausible fallback at 256 pixels with components loaded separately. A different generative method from MeanFlow. |
+| Generative Camera Dolly | ECCV 2024 oral. A video and relative camera transform condition Stable Video Diffusion. [Authors’ project](https://gcd.cs.columbia.edu/) | Strong video reference, lower priority than an actual flow-based run on this machine. |
+| ViewCrafter | Video diffusion with camera control. The authors list 18.3 GB for a 16-frame preset. [Authors’ memory table](https://github.com/Drexubery/ViewCrafter) | The published preset exceeds this laptop’s VRAM. |
+
+Model files and environments live outside this repository. Generated media and exact run settings will accompany completed runs.
