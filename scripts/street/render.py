@@ -17,13 +17,13 @@ import torch
 
 from diffsynth.models.wan_video_text_encoder import HuggingfaceTokenizer, WanTextEncoder
 from diffsynth.models.wan_video_vae import WanVideoVAE38, WanVideoVAEStateDictConverter
+from streetnvs.camera import prepare_camera_dit_input
 from streetnvs.model import StreetNVSModel
 from streetnvs.pipeline import StreetNVSPipeline, model_fn_wan_video
 from streetnvs.pipeline_units import (
     StreetNVSUnit_ImageEmbedderFused,
     StreetNVSUnit_ReferenceLatents,
     StreetNVSUnit_COND,
-    StreetNVSUnit_CameraControl,
 )
 from scene import DEFAULT_CACHE, ROOT, SENSORS, json_file, rgb_image
 from streaming import DTYPE, encode_tokens, mapped, release
@@ -56,6 +56,38 @@ def view_calibration(record, w, h):
         torch.linalg.inv(anchor @ reference).float(),
         normalize(record["reference_K"]),
     )
+
+
+def camera_tokens(cams, n, w, h, rows, cols, device, dtype):
+    """Evaluate the published ray encoder with the true intrinsics of each view."""
+    targets, target_k, references, reference_k = cams
+    target_indices = [0] + [1 + 4 * i for i in range((n - 1) // 4)]
+    # Reference time IDs follow the authors' convention. The denoiser separately
+    # offsets their RoPE positions. Target poses use the original VAE time stride.
+    poses = torch.cat([references, targets[target_indices]])
+    matrices = torch.cat([reference_k, target_k[target_indices]])
+    time_ids = [0] * len(references) + list(range(len(target_indices)))
+    entries = []
+    for i, tid in enumerate(time_ids):
+        entry = prepare_camera_dit_input(
+            poses[i : i + 1],
+            matrices[i : i + 1],
+            height=h,
+            width=w,
+            patches_y=rows,
+            patches_x=cols,
+            device=device,
+            dtype=dtype,
+            frame_ids=torch.tensor([tid], dtype=torch.long),
+            is_video=False,
+        )
+        entries.append(entry)
+    return {
+        key: torch.cat(
+            [entry[key] for entry in entries], dim=0 if key == "frame_ids" else 1
+        )
+        for key in ("viewmats", "cam_emb", "frame_ids")
+    }
 
 
 def vae_model(weights):
@@ -172,9 +204,11 @@ def sample_window(pipe, cfg, cams, nref, weights, ctx, resident_blocks, conditio
         backend="pread",
     ) as ckpt:
         pipe.geo_dit = load_denoiser(ckpt, h, w, resident_blocks)
-        camera = StreetNVSUnit_CameraControl().process(pipe, h, w, n, *cams, tids)[
-            "control_camera_dit_input"
-        ]
+        attn = pipe.geo_dit.geo_dit_blocks[0].cam_self_attn
+        camera = camera_tokens(
+            cams, n, w, h, attn.patches_y, attn.patches_x, pipe.device, pipe.torch_dtype
+        )
+        del attn
         args_model = dict(
             cond_context=cond_context,
             control_camera_dit_input=camera,
