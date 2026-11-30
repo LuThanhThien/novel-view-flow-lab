@@ -1,9 +1,11 @@
 """Obtain the pinned FlashRender implementation and integrity-checked model files."""
+
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
+from download import fetch_ranges
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://github.com/byeongjun-park/FlashRender.git"
@@ -23,10 +25,19 @@ def prepare(cache):
     cache.mkdir(parents=True, exist_ok=True)
     if not repo.exists():
         subprocess.run(["git", "init", "--quiet", str(repo)], check=True)
-        subprocess.run(["git", "-C", str(repo), "remote", "add", "origin", UPSTREAM], check=True)
-        subprocess.run(["git", "-C", str(repo), "fetch", "--depth=1", "origin", REVISION], check=True)
-        subprocess.run(["git", "-C", str(repo), "checkout", "--detach", "FETCH_HEAD"], check=True)
-    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(
+            ["git", "-C", str(repo), "remote", "add", "origin", UPSTREAM], check=True
+        )
+        subprocess.run(
+            ["git", "-C", str(repo), "fetch", "--depth=1", "origin", REVISION],
+            check=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(repo), "checkout", "--detach", "FETCH_HEAD"], check=True
+        )
+    head = subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
+    ).strip()
     if head != REVISION:
         raise RuntimeError(f"Expected upstream {REVISION}, found {head} in {repo}")
     for entry in json.loads((ROOT / "weights.lock.json").read_text()):
@@ -37,12 +48,18 @@ def prepare(cache):
         path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_name(path.name + ".partial")
         # A corrupt completed partial cannot be fixed by a range request.
-        if partial.exists() and partial.stat().st_size >= entry["bytes"] and not verify(partial, entry):
+        if (
+            partial.exists()
+            and partial.stat().st_size >= entry["bytes"]
+            and not verify(partial, entry)
+        ):
             partial.unlink()
         if not verify(partial, entry):
-            subprocess.run(["curl", "-fLsS", "--retry", "4", "-C", "-", "-o", str(partial), entry["url"]], check=True)
+            fetch_ranges(entry["url"], partial, entry["bytes"])
         if not verify(partial, entry):
-            raise RuntimeError(f"Checksum mismatch for {entry['file']}. Remove {partial} and retry.")
+            raise RuntimeError(
+                f"Checksum mismatch for {entry['file']}. Remove {partial} and retry."
+            )
         partial.replace(path)
 
 

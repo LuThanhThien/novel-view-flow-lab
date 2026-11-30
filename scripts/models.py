@@ -1,4 +1,5 @@
 """Run the authors' neural modules with weights paged from disk on a small GPU."""
+
 import gc
 from pathlib import Path
 
@@ -26,11 +27,15 @@ def mapped(path: Path):
 
 def text_features(weights, caption):
     """Gather the prompt's vocabulary rows and visit each encoder block once."""
-    tokenizer = HuggingfaceTokenizer(str(weights / "google/umt5-xxl"), seq_len=512, clean="whitespace")
+    tokenizer = HuggingfaceTokenizer(
+        str(weights / "google/umt5-xxl"), seq_len=512, clean="whitespace"
+    )
     ids, mask = tokenizer(caption, return_mask=True, add_special_tokens=True)
     with torch.device("meta"):
         encoder = WanTextEncoder().eval()
-    encoder.load_state_dict(mapped(weights / "models_t5_umt5-xxl-enc-bf16.pth"), assign=True)
+    encoder.load_state_dict(
+        mapped(weights / "models_t5_umt5-xxl-enc-bf16.pth"), assign=True
+    )
     # The model's table is ~2 GiB. Only these rows are needed.
     x = encoder.token_embedding(ids).to(device="cuda", dtype=DTYPE)
     mask = mask.cuda()
@@ -39,7 +44,7 @@ def text_features(weights, caption):
         x = block(x, mask)
         block.to_empty(device="meta")
     x = encoder.norm.to(device="cuda", dtype=DTYPE)(x)
-    x[:, int(mask.sum().item()):] = 0
+    x[:, int(mask.sum().item()) :] = 0
     return x
 
 
@@ -58,7 +63,9 @@ def image_features(weights, first_frame):
 def load_vae(weights):
     with init_weights_on_device():
         model = WanVideoVAE().eval()
-    state = model.state_dict_converter().from_civitai(mapped(weights / "Wan2.1_VAE.pth"))
+    state = model.state_dict_converter().from_civitai(
+        mapped(weights / "Wan2.1_VAE.pth")
+    )
     model.load_state_dict(state, assign=True)
     return model.to(device="cuda", dtype=DTYPE)
 
@@ -82,9 +89,13 @@ def load_dit(weights, resident_blocks):
     base = load_file(weights / "diffusion_pytorch_model.safetensors", device="cpu")
     state, config = WanModel.state_dict_converter().from_civitai(base)
     with init_weights_on_device():
-        model = adjust_to_FlashRender(WanModel(**config), cfg=None, training=False).eval()
+        model = adjust_to_FlashRender(
+            WanModel(**config), cfg=None, training=False
+        ).eval()
     update = load_file(weights / "meanflow_epoch_20.safetensors", device="cpu")
-    state.update({k: v for k, v in update.items() if not k.startswith("alignment_loss.")})
+    state.update(
+        {k: v for k, v in update.items() if not k.startswith("alignment_loss.")}
+    )
     # The released checkpoint replaces selected base weights. Strict loading
     # catches missing pretrained layers and accidental use of a wrong base.
     model.load_state_dict(state, strict=True, assign=True)

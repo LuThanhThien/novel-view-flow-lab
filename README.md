@@ -19,14 +19,14 @@ Model files and environments live outside this repository. Generated media and e
 
 ## Reproduce the laptop experiment
 
-Use Linux or WSL2, a CUDA-capable NVIDIA driver, Python 3.11, Git and curl. Keep about 35 GiB of free disk for the environment and weights. Downloads are public. The pinned checkout and weights default to `~/.cache/novel-view-flow-lab/`.
+Use Linux or WSL2, a CUDA-capable NVIDIA driver, Python 3.11, Git and uv. Keep about 35 GiB of free disk for the environment and weights. Downloads are public. The pinned checkout and weights default to `~/.cache/novel-view-flow-lab/`.
 
 ```bash
 git clone https://github.com/LuThanhThien/novel-view-flow-lab.git
 cd novel-view-flow-lab
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
-uv pip install --python .venv/bin/python -r requirements.txt
+uv pip install --python .venv/bin/python -r requirements-linux-cu128.lock
 .venv/bin/python scripts/prepare.py
 .venv/bin/python scripts/infer.py --experiment examples/coffee-orbit.json --output work/coffee-orbit
 ```

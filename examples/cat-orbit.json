@@ -1,0 +1,14 @@
+{
+  "image": "chelsea.png",
+  "caption": "A close-up view of a tabby cat resting indoors. The cat has green eyes, dark stripes, a pink nose and white whiskers.",
+  "width": 448,
+  "height": 288,
+  "frames": 25,
+  "fps": 8,
+  "seed": 23,
+  "steps": 4,
+  "horizontal_fov_deg": 55,
+  "orbit_radius": 1.0,
+  "yaw_deg": -22,
+  "elevation_deg": 5
+}
