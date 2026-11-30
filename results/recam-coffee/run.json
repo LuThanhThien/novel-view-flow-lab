@@ -1,0 +1,119 @@
+{
+  "experiment": {
+    "image": "coffee.png",
+    "caption": "A reddish brown ceramic coffee cup sits on a matching saucer with a metal teaspoon on a wooden table.",
+    "negative_prompt": "oversaturated, overexposed, blurry, subtitles, text, low resolution, JPEG compression artifacts",
+    "frames": 9,
+    "width": 832,
+    "height": 480,
+    "fps": 5,
+    "seed": 0,
+    "guidance": 5.0,
+    "steps": 50,
+    "camera": 9,
+    "trajectory_end_frame": 40
+  },
+  "upstream_revision": "fcf98bc86e876bb534518cd99e8a65b282f0f16e",
+  "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+  "weights": [
+    {
+      "file": "recammaster/step20000.ckpt",
+      "bytes": 2981094906,
+      "sha256": "352ac47a24781202dee2addaafa0d2bddfaea7b1847ff45faa26f1bceec5b5d4",
+      "url": "https://huggingface.co/KwaiVGI/ReCamMaster-Wan2.1/resolve/4f3f7391743dfd25067ab27e0f1eb8928d11b91d/step20000.ckpt"
+    }
+  ],
+  "camera_c2w_latent_frames": [
+    [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      [
+        0.991845,
+        0.0,
+        0.127453,
+        -0.4969000000000019
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.127453,
+        0.0,
+        0.991845,
+        0.13309999999999889
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      [
+        0.966355,
+        0.0,
+        0.257211,
+        -0.993800000000002
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        -0.257211,
+        0.0,
+        0.966355,
+        0.2663000000000011
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  ],
+  "decoded_frames": 9,
+  "model_calls": 100,
+  "resident_blocks": 10,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "torch": "2.8.0+cu128",
+  "cuda_runtime": "12.8",
+  "peak_torch_allocated_mib": 1540.8,
+  "seconds_including_model_loads": 1694.96,
+  "artifact_sha256": {
+    "generated.mp4": "30add4d8ee6f4118fe0b6ed8f8795a370a6823ea20e711c63fafbcd30334ade6",
+    "last-frame.png": "814cf416aa1d4d66691ac1b3b106e4ca916946f66f1c87de4a578376509f9c68",
+    "preview.gif": "269841fb339bd8e835e9e1e081c1896878b92b5ba17eeaa4a02c7893cdd452f8"
+  }
+}
