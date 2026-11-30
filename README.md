@@ -122,3 +122,13 @@ Use the StreetNVS environment from above. The model-specific download includes a
 The input inspection video shows four camera feeds beside the sparse RGB geometry presented to the network. All 321 poses in this interval were measured. The front camera travels 273.3 m, and the largest timestamp offset among the measured sensor frames is 2.03 ms. For the camera-attention input, the adapter uses each camera’s calibrated intrinsics, including changes in the target field of view during the initial rise. The released ray encoder is applied separately to each reference or target pose. Its output matches the authors’ batched path when the intrinsics are held constant. The four-camera KITTI-360 subset samples one in five timestamps. Native-rate camera poses supply the intermediate requested views. Moving objects are observed only at the sensor subset rate. The model was released with a Waymo example at 832 × 480. This transfer uses 320 × 192 and GPU weight paging for the 4 GiB laptop. The laptop command uses ten flow steps per window with guidance 1. The authors’ example uses twenty steps with guidance 5.
 
 **Data credit.** Yiyi Liao, Jun Xie and Andreas Geiger, *KITTI-360*. Generated KITTI-360 previews and comparisons use the source dataset’s CC BY-NC-SA 3.0 license. [Dataset documentation](https://www.cvlibs.net/datasets/kitti-360/documentation.php) · [Four-camera subset](https://huggingface.co/datasets/danny042/KITTI-360-fisheye) · [License](https://creativecommons.org/licenses/by-nc-sa/3.0/) · [StreetNVS authors](https://github.com/StreetNVS/StreetNVS)
+
+## Additional inference presets
+
+The six-view object preset below uses the authors’ 640 × 960 grid (six 320 × 320 tiles). The driving preset keeps the same KITTI-360 timestamps and chase trajectory, raises the frame size to 416 × 256, and uses the authors’ 20-step, guidance-5 sampling settings. Its caption asks for a view over the capture car’s roof. The cameras supply no overhead photograph of that roof.
+
+```bash
+.venv-zero/bin/python scripts/general/zero123.py --experiment examples/zero-coffee-native.json --output work/zero-coffee-native
+.venv-street/bin/python scripts/street/kitti_scene.py --experiment examples/streetnvs-kitti360-chase-detail.json
+.venv-street/bin/python scripts/street/kitti_render.py --experiment examples/streetnvs-kitti360-chase-detail.json --output work/kitti360-chase-detail
+```

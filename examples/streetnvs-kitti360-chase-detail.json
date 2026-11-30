@@ -1,0 +1,20 @@
+{
+  "dataset": "KITTI-360",
+  "sequence": "2013_05_28_drive_0000_sync",
+  "start": 501,
+  "end": 821,
+  "sensor_stride": 5,
+  "frames": 321,
+  "window": 81,
+  "width": 416,
+  "height": 256,
+  "rise_m": 4.5,
+  "pullback_m": 6.5,
+  "pitch_down_deg": 24,
+  "target_hfov_deg": 82,
+  "rise_frames": 38,
+  "steps": 20,
+  "guidance": 5.0,
+  "seed": 42,
+  "caption": "A stable elevated chase-camera view following the recording car through a residential street in Karlsruhe, Germany. The camera looks down and forward over the car's roof toward the roadway, with houses, trees and parked cars beside the road."
+}
