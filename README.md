@@ -16,3 +16,21 @@ The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM.
 | ViewCrafter | Video diffusion with camera control. The authors list 18.3 GB for a 16-frame preset. [Authors’ memory table](https://github.com/Drexubery/ViewCrafter) | The published preset exceeds this laptop’s VRAM. |
 
 Model files and environments live outside this repository. Generated media and exact run settings will accompany completed runs.
+
+## Reproduce the laptop experiment
+
+Use Linux or WSL2, a CUDA-capable NVIDIA driver, Python 3.11, Git and curl. Keep about 35 GiB of free disk for the environment and weights. Downloads are public. The pinned checkout and weights default to `~/.cache/novel-view-flow-lab/`.
+
+```bash
+git clone https://github.com/LuThanhThien/novel-view-flow-lab.git
+cd novel-view-flow-lab
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python scripts/prepare.py
+.venv/bin/python scripts/infer.py --experiment examples/coffee-orbit.json --output work/coffee-orbit
+```
+
+The input is a photograph repeated across the source frames. The source camera is fixed. The requested target camera orbits a chosen pivot while rising above the initial view. The JSON preset specifies the caption, assumed intrinsics, orbit, seed, frame count and sampling steps. The caption replaces BLIP2 captioning, and known source poses replace ViPE pose estimation. The learned text encoder, image encoder, Wan VAE and four calls to the Stage 2 FlashRender model remain part of inference. The code transfers blocks as needed to fit the laptop.
+
+Each completed run writes a generated MP4, a labeled input/output preview GIF, a final frame and a JSON run record with per-frame target camera matrices. Videos stay in the ignored `work/` directory. Only short preview GIFs and run settings are intended for publication. Different GPU models and CUDA kernels can yield different pixels for the same seed.
