@@ -1,14 +1,31 @@
 # Novel View Flow Lab
 
-Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? This repository starts with a single non-driving scene, pretrained weights and inference only.
+Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? The two experiments below generated new RGB video using public pretrained weights and inference only.
+
+## Local GPU results
+
+| Input and requested view | FlashRender checkpoint | Output | End-to-end run | Peak PyTorch allocation |
+| --- | --- | --- | ---: | ---: |
+| Coffee photograph, 18° orbit and 12° rise | Stage 2 MeanFlow, 4 calls per clip | 17 frames, 384 × 256 | 81.24 s | 1,688 MiB |
+| PandaSet sequence 001, front camera to elevated camera | Final Stage 3, 4 calls per clip | 17 frames, 448 × 256 | 83.26 s | 1,745 MiB |
+
+Times include reading model weights, encoding inputs, sampling and decoding on one RTX 3050 Laptop GPU (4 GiB). File downloads and MP4/GIF encoding are outside the timer. The videos play at 8 and 10 FPS respectively. The numbers above are observations from one run per preset.
+
+**Coffee orbit.** The left image stays fixed. The generated view moves around the cup, showing a different crop of the saucer and tabletop. [Run record](results/coffee-orbit/run.json)
+
+![Coffee orbit, fixed photograph on the left and generated view on the right](results/coffee-orbit/preview.gif)
+
+**PandaSet elevated view.** On the left is the recorded front-camera video. On the right, the virtual camera rises and looks down into the intersection. The lead sedan remains visible, though details smear as the view changes. The output is a monocular forward scene with generated disocclusions. The requested height is relative to the recorded front camera. [Run record](results/pandaset-elevated/run.json) · [Dataset attribution](examples/README.md)
+
+![PandaSet front camera and generated elevated view, side by side](results/pandaset-elevated/preview.gif)
 
 ## Candidate models
 
-The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM. Its WSL environment has roughly 3.7 GiB of host memory and 1 GiB of swap. The classifications below are feasibility estimates before local inference.
+The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM. Its WSL environment has roughly 3.7 GiB of host memory and 1 GiB of swap. The decision column distinguishes local runs from research candidates.
 
 | Candidate | Evidence and input | Decision for this GPU |
 | --- | --- | --- |
-| FlashRender | Camera-controlled video MeanFlow. The authors publish the source, three checkpoints, a bear clip and a four-call sampler. The Stage 2 checkpoint is a 1.58 GB update to a 3.23 GB base. [Code](https://github.com/byeongjun-park/FlashRender) · [Weights](https://huggingface.co/byeongjun-park/FlashRender) | First choice by method. The reference loader also opens a large captioner, text encoder and image encoder. Try a short clip, known source pose, supplied caption, stage-by-stage CUDA inference and memory-mapped weights. |
+| FlashRender | Camera-controlled video MeanFlow. The authors publish the source, three checkpoints, a bear clip and a four-call sampler. The Stage 2 checkpoint is a 1.58 GB update to a 3.23 GB base. [Code](https://github.com/byeongjun-park/FlashRender) · [Weights](https://huggingface.co/byeongjun-park/FlashRender) | Ran on this laptop with known poses, supplied captions, stage-by-stage CUDA inference and memory-mapped weights. |
 | FlowR | ICCV 2025 highlight. Flow matching refines sparse Gaussian-splat renders with camera rays. [Paper and authors’ code](https://github.com/tobiasfshr/flowr) | Consider the generation stage on prepared renders. Reconstructing a new scene with the standard full pipeline also involves scene fitting. |
 | GeodesicNVS | CVPR 2026. Pose-conditioned data-to-data flow for novel views. [Paper](https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_GeodesicNVS_Probability_Density_Geodesic_Flow_Matching_for_Novel_View_Synthesis_CVPR_2026_paper.pdf) · [Authors’ project](https://xuqinwang.github.io/geodesicNVS.github.io/) | Good paper match. A usable official pretrained checkpoint was not verified in the linked release. |
 | Zero-1-to-3 | ICCV 2023. A single object image plus relative camera elevation, azimuth and distance condition a latent diffusion model. [Authors’ project](https://zero123.cs.columbia.edu/) | Plausible fallback at 256 pixels with components loaded separately. A different generative method from MeanFlow. |
@@ -20,7 +37,7 @@ The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM.
 | Model | What it generates | Experiment decision |
 | --- | --- | --- |
 | StreetNVS | A photorealistic video along a new camera trajectory from surround-view cameras, calibrated poses and sparse LiDAR. The paper describes its flow-matching objective. The public Waymo example supports a bird’s-eye path. [Paper](https://arxiv.org/html/2606.01590v2) · [Authors’ inference commands](https://github.com/StreetNVS/StreetNVS#2-extreme-novel-view-synthesis) · [Weights](https://huggingface.co/zfkuang/StreetNVS) | Closest driving-specific reference. The authors recommend at least 64 GB VRAM for their 81-frame example and require separately obtained Waymo data. |
-| FlashRender on PandaSet | Apply camera-controlled MeanFlow to real front-camera frames, their measured camera poses and a specified virtual camera path. [Model](https://github.com/byeongjun-park/FlashRender) · [PandaSet devkit](https://github.com/scaleapi/pandaset-devkit) | Practical laptop experiment. Commands and output belong to this transfer experiment. |
+| FlashRender on PandaSet | Apply camera-controlled MeanFlow to real front-camera frames, their measured camera poses and a specified virtual camera path. [Model](https://github.com/byeongjun-park/FlashRender) · [PandaSet devkit](https://github.com/scaleapi/pandaset-devkit) | Completed on this laptop using the final Stage 3 checkpoint. The measured results above refer to this transfer experiment. |
 | OpenLongTail | Flow-based synthesis of five additional rig cameras from a forward-facing driving clip. [Authors’ project](https://openlongtail.github.io/) · [Release](https://github.com/phai-lab/OpenLongTail) | Relevant for surround views. Its released target cameras are mounted on the vehicle. |
 
 ## Reproduce the laptop experiment
