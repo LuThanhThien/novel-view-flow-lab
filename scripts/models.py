@@ -1,6 +1,7 @@
 """Run the authors' neural modules with weights paged from disk on a small GPU."""
 
 import gc
+import mmap
 from pathlib import Path
 
 import torch
@@ -22,7 +23,10 @@ def release():
 
 
 def mapped(path: Path):
-    return torch.load(path, map_location="cpu", weights_only=True, mmap=True)
+    # A writable private mapping can reserve the file size as committed RAM.
+    # The shared backing is only read; all computation uses copies on CUDA.
+    with torch.serialization.set_default_mmap_options(mmap.MAP_SHARED):
+        return torch.load(path, map_location="cpu", weights_only=True, mmap=True)
 
 
 def text_features(weights, caption):
