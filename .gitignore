@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 work/
+*.mp4
+*.mov
+*.webm
+weights/

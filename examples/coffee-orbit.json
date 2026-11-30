@@ -1,0 +1,14 @@
+{
+  "image": "coffee.png",
+  "caption": "A white porcelain cup filled with espresso on a white saucer on a wooden table, with a metal spoon.",
+  "width": 384,
+  "height": 256,
+  "frames": 17,
+  "fps": 8,
+  "seed": 23,
+  "steps": 4,
+  "horizontal_fov_deg": 55,
+  "orbit_radius": 1.0,
+  "yaw_deg": 18,
+  "elevation_deg": 12
+}

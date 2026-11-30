@@ -1,0 +1,17 @@
+# Install torch and torchvision from the CUDA wheel index first (see README).
+torch==2.8.0
+torchvision==0.23.0
+einops==0.8.1
+safetensors==0.5.3
+transformers==4.51.3
+modelscope==1.29.2
+huggingface-hub==0.34.4
+numpy==2.2.6
+pillow==11.3.0
+imageio==2.37.2
+imageio-ffmpeg==0.6.0
+scipy==1.15.3
+ftfy==6.3.1
+sentencepiece==0.2.1
+protobuf==5.29.5
+tqdm==4.67.1
