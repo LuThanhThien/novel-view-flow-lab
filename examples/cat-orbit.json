@@ -10,5 +10,6 @@
   "horizontal_fov_deg": 55,
   "orbit_radius": 1.0,
   "yaw_deg": -22,
-  "elevation_deg": 5
+  "elevation_deg": 5,
+  "stage": 3
 }

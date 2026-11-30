@@ -1,6 +1,6 @@
 # Novel View Flow Lab
 
-Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? The two experiments below generated new RGB video using public pretrained weights and inference only.
+Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? The experiments below generated new RGB video using public pretrained weights and inference only.
 
 ## Local GPU results
 
@@ -8,8 +8,9 @@ Can a laptop GPU generate a new camera view using a published camera-conditioned
 | --- | --- | --- | ---: | ---: |
 | Coffee photograph, 18° orbit and 12° rise | Stage 2 MeanFlow, 4 calls per clip | 17 frames, 384 × 256 | 81.24 s | 1,688 MiB |
 | PandaSet sequence 001, front camera to elevated camera | Final Stage 3, 4 calls per clip | 17 frames, 448 × 256 | 83.26 s | 1,745 MiB |
+| [Cat portrait orbit](results/cat-orbit/preview.gif), −22° yaw and 5° rise | Final Stage 3, 4 calls per clip | 25 frames, 448 × 288 | 122.03 s | 2,004 MiB |
 
-Times include reading model weights, encoding inputs, sampling and decoding on one RTX 3050 Laptop GPU (4 GiB). File downloads and MP4/GIF encoding are outside the timer. The videos play at 8 and 10 FPS respectively. The numbers above are observations from one run per preset.
+Times include reading model weights, encoding inputs, sampling and decoding on one RTX 3050 Laptop GPU (4 GiB). File downloads and MP4/GIF encoding are outside the timer. The photo clips play at 8 FPS and the driving clip at 10 FPS. The numbers above are observations from one run per preset.
 
 **Coffee orbit.** The left image stays fixed. The generated view moves around the cup, showing a different crop of the saucer and tabletop. [Run record](results/coffee-orbit/run.json)
 
@@ -69,3 +70,9 @@ Using the same environment, fetch the authors’ final Stage 3 FlashRender check
 ```
 
 The source camera follows the measured PandaSet poses. The virtual camera starts at the recorded camera and ends 3 m above and 2 m behind it, pitched downward by 20°. Each video frame uses its own source pose, target pose and relative transform. These are requested camera coordinates. The generated video has no matching overhead ground truth. [PandaSet dataset](https://github.com/scaleapi/pandaset-devkit) · [Input attribution](examples/README.md)
+
+The longer photo preset uses the same final checkpoint. [Cat run record](results/cat-orbit/run.json)
+
+```bash
+.venv/bin/python scripts/infer.py --experiment examples/cat-orbit.json --output work/cat-orbit
+```
