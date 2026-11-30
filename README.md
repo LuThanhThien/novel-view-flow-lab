@@ -4,6 +4,8 @@ Can a laptop GPU generate a new camera view using a published camera-conditioned
 
 ## Four-camera driving result
 
+For the busier city street, see the [left-offset chase experiment](#city-street-with-a-left-offset-chase-camera), including playback timestamps and reproduction commands.
+
 **For a presentation, play `work/kitti360-chase-dense/comparison.mp4`.** It shows the four measured cameras beside a 416 × 256 neural chase view. The clean output is `work/kitti360-chase-dense/generated.mp4`. Both videos contain 321 verified frames at 9.59 FPS. They cover 33.37 seconds of recorded time and 273.3 m of driving in Karlsruhe. The MP4 lasts 33.48 seconds including the final frame’s display time.
 
 ![Four measured KITTI-360 cameras beside the generated elevated chase view](results/kitti360-chase-dense/preview.gif)
@@ -119,6 +121,20 @@ uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.l
 ```
 
 ## City street with a left-offset chase camera
+
+**Play `work/kitti360-city-left/comparison.mp4`** to see four measured camera views beside the synthesized view. The clean output is `work/kitti360-city-left/generated.mp4`. Both MP4s decoded to all 321 frames at 9.60 FPS. The original drive spans 33.34 seconds and 302.3 m. [GPU run record](results/kitti360-city-left/run.json)
+
+![Four recorded views beside the synthesized elevated view on a Karlsruhe street with tram tracks](results/kitti360-city-left/preview.gif)
+
+| Where to pause | Recorded cameras | Synthesized view |
+| --- | --- | --- |
+| 0–3 s | A white lead car passes a transit shelter with people on the right. | The view lifts above the rails. The lead car is recognizable early, while individual people at the stop are hard to resolve. |
+| 13.5 s | The white lead car remains visible ahead. | The tram tracks continue, but the lead car is difficult to identify. |
+| 18.8 s | People stand on the right-hand sidewalk behind parked vehicles. | A broad blurred patch covers that area. The clip cannot establish pedestrian positions from the elevated viewpoint. |
+
+The original KITTI-360 3D labels give a way to check the choice of scene. At each of 65 sensor times, we projected annotated box centers within 35 m into the full front-left image, using the recorded pose, exact timestamp for moving boxes and labeled frame interval for static boxes. At least one pedestrian met this condition at **37/65** city times versus **4/65** on residential drive `0000`. The equivalent car counts were **63/65** and **41/65**. These counts describe the source recording and can include occluded objects. [KITTI-360 annotations](https://www.cvlibs.net/datasets/kitti-360/download.php)
+
+The RTX 3050 Laptop GPU generated 321 frames at 416 × 256 across four overlapping windows. The 20 flow steps per window made **80 network calls** in total, with both guidance predictions batched in each call. The windows took **23 min 44 s** including model loads, with **2,751 MiB** peak PyTorch GPU allocation. Source acquisition and geometry preparation are outside that timing.
 
 KITTI-360 drive `0010`, frames 3001–3321, follows a Karlsruhe street with tram rails, shops, sidewalks, pedestrians and parked and moving cars. The target camera moves 1.5 m left, 4.5 m up and 6.5 m back relative to the front camera, with a 24° downward pitch. Source images and scans come from the official dataset archives. The two front views are the published rectified images. The side views use the fisheye calibration. [KITTI-360 sensor descriptions](https://www.cvlibs.net/datasets/kitti-360/documentation.php)
 
