@@ -85,14 +85,14 @@ def page_block(block):
     block.register_forward_hook(unload)
 
 
-def load_dit(weights, resident_blocks):
+def load_dit(weights, resident_blocks, checkpoint="meanflow_epoch_20.safetensors"):
     base = load_file(weights / "diffusion_pytorch_model.safetensors", device="cpu")
     state, config = WanModel.state_dict_converter().from_civitai(base)
     with init_weights_on_device():
         model = adjust_to_FlashRender(
             WanModel(**config), cfg=None, training=False
         ).eval()
-    update = load_file(weights / "meanflow_epoch_20.safetensors", device="cpu")
+    update = load_file(weights / checkpoint, device="cpu")
     state.update(
         {k: v for k, v in update.items() if not k.startswith("alignment_loss.")}
     )

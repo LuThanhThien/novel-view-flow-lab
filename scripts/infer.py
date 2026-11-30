@@ -1,4 +1,4 @@
-"""Generate a camera-controlled retake from a fixed photograph using FlashRender."""
+"""Generate a camera-controlled retake from a photograph or driving clip using FlashRender."""
 
 import argparse
 import hashlib
@@ -23,7 +23,7 @@ def log(message):
     print(message, flush=True)
 
 
-def camera_inputs(cfg):
+def photo_cameras(cfg):
     n, w, h = cfg["frames"], cfg["width"], cfg["height"]
     source = torch.eye(4).repeat(n, 1, 1)
     target = source.clone()
@@ -43,6 +43,12 @@ def camera_inputs(cfg):
     focal = w / (2 * math.tan(math.radians(cfg["horizontal_fov_deg"]) / 2))
     intrinsics = torch.tensor([0, focal / w, focal / h, 0.5, 0.5, 0, 0]).repeat(n, 1)
 
+    return source, target, intrinsics
+
+
+def camera_inputs(source, target, intrinsics):
+    n = len(source)
+
     def packed(pose):
         return (
             torch.cat([intrinsics, pose[:, :3].reshape(n, 12)], dim=1)
@@ -53,23 +59,22 @@ def camera_inputs(cfg):
     return (
         packed(source),
         packed(target),
-        target[:, :3].reshape(1, n, 12).cuda(),
-        target.tolist(),
+        (torch.linalg.inv(source) @ target)[:, :3].reshape(1, n, 12).cuda(),
     )
 
 
-def paired_frame(left, right):
+def paired_frame(left, right, source_label):
     w, h = left.size
     canvas = Image.new("RGB", (2 * w, h + 24), "#172834")
     draw = ImageDraw.Draw(canvas)
-    draw.text((8, 5), "Input | fixed camera", fill="white")
+    draw.text((8, 5), source_label, fill="white")
     draw.text((w + 8, 5), "FlashRender | target camera", fill="white")
     canvas.paste(left, (0, 24))
     canvas.paste(right, (w, 24))
     return canvas
 
 
-def write_outputs(folder, source, frames, fps):
+def write_outputs(folder, sources, frames, fps, source_label):
     with imageio.get_writer(
         folder / "generated.mp4",
         fps=fps,
@@ -79,7 +84,10 @@ def write_outputs(folder, source, frames, fps):
     ) as writer:
         for frame in frames:
             writer.append_data(np.asarray(frame))
-    pairs = [paired_frame(source, frame) for frame in frames]
+    pairs = [
+        paired_frame(source, frame, source_label)
+        for source, frame in zip(sources, frames, strict=True)
+    ]
     pairs[0].save(
         folder / "preview.gif",
         save_all=True,
@@ -105,26 +113,53 @@ def run(args):
     n, h, w = cfg["frames"], cfg["height"], cfg["width"]
     if n < 5 or n % 4 != 1 or w % 16 or h % 16 or cfg["steps"] != 4:
         raise ValueError(
-            "Use 4k+1 frames, sides divisible by 16, and four Stage 2 calls."
+            "Use 4k+1 frames, sides divisible by 16, and four model calls."
         )
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise RuntimeError("This preset requires a BF16-capable CUDA GPU.")
+    checkpoints = {
+        2: "meanflow_epoch_20.safetensors",
+        3: "onpolicy_epoch_5.safetensors",
+    }
+    stage = cfg.get("stage", 2)
+    checkpoint = checkpoints[stage]
     weights = args.cache / "weights"
+    if not (weights / checkpoint).is_file():
+        raise FileNotFoundError(
+            f"Missing {checkpoint}. Run prepare.py --with-final for Stage 3."
+        )
     out = args.output
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         raise FileExistsError(f"Choose a new output directory: {out}")
     torch.manual_seed(cfg["seed"])
     torch.set_num_threads(2)
-    input_path = args.experiment.parent / cfg["image"]
-    img = ImageOps.fit(
-        Image.open(input_path).convert("RGB"), (w, h), method=Image.Resampling.BILINEAR
+    if cfg.get("dataset") == "pandaset-001-front":
+        from driving import read_clip
+
+        sources, source_pose, target_pose, intrinsics, source_meta = read_clip(
+            args.cache, cfg
+        )
+        source_label = "PandaSet | recorded front camera"
+    elif "image" in cfg:
+        input_path = args.experiment.parent / cfg["image"]
+        with Image.open(input_path) as original:
+            img = ImageOps.fit(
+                original.convert("RGB"), (w, h), method=Image.Resampling.BILINEAR
+            )
+        sources = [img] * n
+        source_pose, target_pose, intrinsics = photo_cameras(cfg)
+        source_meta = {
+            "source_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest()
+        }
+        source_label = "Input | fixed camera"
+    else:
+        raise ValueError("Specify a supported dataset or an image in the preset")
+    video = torch.from_numpy(np.stack([np.asarray(image) for image in sources]))
+    video = (
+        video.permute(3, 0, 1, 2).unsqueeze(0).float().div(127.5).sub(1).contiguous()
     )
-    pixels = (
-        torch.from_numpy(np.array(img)).permute(2, 0, 1).float().div(127.5).sub(1.0)
-    )
-    video = pixels[None, :, None].expand(1, 3, n, h, w)
-    src, dst, relative, poses = camera_inputs(cfg)
+    src, dst, relative = camera_inputs(source_pose, target_pose, intrinsics)
     pipe = WanVideoPipeline(device="cuda", torch_dtype=DTYPE)
     torch.cuda.reset_peak_memory_stats()
     log("Encode the supplied caption with UMT5 on CUDA, one block at a time.")
@@ -139,8 +174,8 @@ def run(args):
     encoded = vae.encode(video.to(DTYPE), device="cuda").to(device="cuda", dtype=DTYPE)
     del vae
     release()
-    log("Merge the camera-control base and Stage 2 MeanFlow weights.")
-    model = load_dit(weights, args.resident_blocks)
+    log(f"Merge the camera-control base and Stage {stage} weights.")
+    model = load_dit(weights, args.resident_blocks, checkpoint)
     # Both official camera units can produce their conditioning without the VAE.
     camera_pipe = SimpleNamespace(dit=model, vae=None, device="cuda", torch_dtype=DTYPE)
     control = WanVideoUnit_FunCameraControl().process(
@@ -182,9 +217,10 @@ def run(args):
     seconds = time.perf_counter() - t0
     record = dict(
         experiment=cfg,
-        source_sha256=hashlib.sha256(input_path.read_bytes()).hexdigest(),
+        checkpoint=checkpoint,
+        **source_meta,
         flashrender_revision=REVISION,
-        target_c2w=poses,
+        target_c2w=target_pose.tolist(),
         torch=torch.__version__,
         cuda_runtime=torch.version.cuda,
         gpu=torch.cuda.get_device_name(),
@@ -206,7 +242,7 @@ def run(args):
     with tempfile.TemporaryDirectory(dir=out.parent) as staging:
         finished = Path(staging) / "complete"
         finished.mkdir()
-        write_outputs(finished, img, frames, cfg["fps"])
+        write_outputs(finished, sources, frames, cfg["fps"], source_label)
         for filename in ("generated.mp4", "preview.gif", "last-frame.png"):
             with (finished / filename).open("rb") as artifact:
                 record.setdefault("artifact_sha256", {})[filename] = (

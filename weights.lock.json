@@ -46,5 +46,12 @@
     "bytes": 1582672592,
     "sha256": "17928eb068db1a118d00d0c82275c8d1094813250ff7133b7df213ba9efa8168",
     "url": "https://huggingface.co/byeongjun-park/FlashRender/resolve/a9a76386c7b5331b86d9f540ec0988fd29b60df0/meanflow_epoch_20.safetensors"
+  },
+  {
+    "file": "onpolicy_epoch_5.safetensors",
+    "bytes": 1657823568,
+    "sha256": "6152ef1bc25fc664674273e628e5a21dbdd9fe9f7a77264c865c3ade8e100a7c",
+    "url": "https://huggingface.co/byeongjun-park/FlashRender/resolve/a9a76386c7b5331b86d9f540ec0988fd29b60df0/onpolicy_epoch_5.safetensors",
+    "stage": 3
   }
 ]

@@ -20,7 +20,7 @@ def verify(path, entry):
         return hashlib.file_digest(source, "sha256").hexdigest() == entry["sha256"]
 
 
-def prepare(cache):
+def prepare(cache, with_final=False):
     repo = cache / "FlashRender"
     cache.mkdir(parents=True, exist_ok=True)
     if not repo.exists():
@@ -41,6 +41,8 @@ def prepare(cache):
     if head != REVISION:
         raise RuntimeError(f"Expected upstream {REVISION}, found {head} in {repo}")
     for entry in json.loads((ROOT / "weights.lock.json").read_text()):
+        if entry.get("stage") == 3 and not with_final:
+            continue
         path = cache / "weights" / entry["file"]
         if verify(path, entry):
             print(f"Verified {entry['file']}", flush=True)
@@ -71,4 +73,10 @@ def prepare(cache):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
-    prepare(parser.parse_args().cache)
+    parser.add_argument(
+        "--with-final",
+        action="store_true",
+        help="Also fetch the final Stage 3 checkpoint",
+    )
+    args = parser.parse_args()
+    prepare(args.cache, args.with_final)

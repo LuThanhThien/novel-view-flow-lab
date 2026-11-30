@@ -40,3 +40,15 @@ uv pip install --python .venv/bin/python -r requirements-linux-cu128.lock
 The input is a photograph repeated across the source frames. The source camera is fixed. The requested target camera orbits a chosen pivot while rising above the initial view. The JSON preset specifies the caption, assumed intrinsics, orbit, seed, frame count and sampling steps. The caption replaces BLIP2 captioning, and known source poses replace ViPE pose estimation. The learned text encoder, image encoder, Wan VAE and four calls to the Stage 2 FlashRender model remain part of inference. The code transfers blocks as needed to fit the laptop.
 
 Each completed run writes a generated MP4, a labeled input/output preview GIF, a final frame and a JSON run record with per-frame target camera matrices. Videos stay in the ignored `work/` directory. Only short preview GIFs and run settings are intended for publication. Different GPU models and CUDA kernels can yield different pixels for the same seed.
+
+## Reproduce the driving experiment
+
+Using the same environment, fetch the authors’ final Stage 3 FlashRender checkpoint and the 17 front-camera frames of PandaSet sequence 001. The dataset downloader requests the selected archive members over HTTP and verifies their ZIP checksums. Its source journal records their SHA-256 hashes.
+
+```bash
+.venv/bin/python scripts/prepare.py --with-final
+.venv/bin/python scripts/prepare_pandaset.py
+.venv/bin/python scripts/infer.py --experiment examples/pandaset-elevated.json --output work/pandaset-elevated
+```
+
+The source camera follows the measured PandaSet poses. The virtual camera starts at the recorded camera and ends 3 m above and 2 m behind it, pitched downward by 20°. Each video frame uses its own source pose, target pose and relative transform. These are requested camera coordinates. The generated video has no matching overhead ground truth. [PandaSet dataset](https://github.com/scaleapi/pandaset-devkit) · [Input attribution](examples/README.md)

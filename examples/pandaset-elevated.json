@@ -1,0 +1,15 @@
+{
+  "dataset": "pandaset-001-front",
+  "first_frame": 0,
+  "caption": "A front-facing camera in a moving car shows a city street in daylight.",
+  "width": 448,
+  "height": 256,
+  "frames": 17,
+  "fps": 10,
+  "seed": 23,
+  "steps": 4,
+  "rise_m": 3.0,
+  "pullback_m": 2.0,
+  "pitch_down_deg": 20.0,
+  "stage": 3
+}
