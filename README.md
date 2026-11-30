@@ -2,6 +2,16 @@
 
 Can a laptop GPU generate a new camera view using a published camera-conditioned MeanFlow model? The experiments below generated new RGB video using public pretrained weights and inference only.
 
+## Four-camera driving result
+
+StreetNVS generated a continuous elevated chase view over a **273.3 m KITTI-360 drive**, using real stereo and side-fisheye camera images, measured poses and Velodyne LiDAR. The recorded interval spans **33.37 seconds**. The H.264 file contains **321 frames at 9.59 FPS**, including the final frame’s display time (33.48 s). The 65 observed sensor timestamps are distinct from the 321 target poses.
+
+On a 4 GiB RTX 3050 Laptop GPU, four overlapping 81-frame windows took **50 min 34 s** of inference including model loads, **40 flow-network calls** and **2,406 MiB** peak PyTorch allocation. Both the clean video and the four-camera comparison were decoded end to end. The camera rises, looks down and follows the road. The ego vehicle is not clearly visible. Roadside textures stretch, and buildings and traffic can become indistinct. Treat this as a learned viewpoint demonstration. The apparent positions of individual objects can be unreliable.
+
+![Four measured cameras beside the generated elevated view, a short real-time excerpt](results/kitti360-chase/preview.gif)
+
+Full local videos: `work/kitti360-chase/comparison.mp4` and `work/kitti360-chase/generated.mp4`. The camera-and-LiDAR conditioning video is `work/kitti360-inputs.mp4`. [Run record](results/kitti360-chase/run.json) · [Reproduce this drive](#multiview-driving-experiment) · [KITTI-360 attribution and license](https://huggingface.co/datasets/danny042/KITTI-360-fisheye)
+
 ## Local GPU results
 
 | Input and requested view | FlashRender checkpoint | Output | End-to-end run | Peak PyTorch allocation |
@@ -100,7 +110,7 @@ uv pip install --python .venv-zero/bin/python -r requirements-zero-linux-cu128.l
 
 ## Multiview driving experiment
 
-The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The intended output contains 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
+The StreetNVS preset follows one moving vehicle through a continuous KITTI-360 drive in Karlsruhe. The virtual camera rises 4.5 m above the front camera and moves 6.5 m behind it during the first four seconds. It holds that offset and a 24° downward pitch as the vehicle continues. The completed output contains 321 frames at the measured capture cadence. The pretrained model samples four 81-frame windows with one shared frame at each join. Each new window takes the previous generated endpoint as its initial target image.
 
 | Input to inference | How it is used |
 | --- | --- |
