@@ -20,18 +20,17 @@ Times include reading model weights, encoding inputs, sampling and decoding on o
 
 ![PandaSet front camera and generated elevated view, side by side](results/pandaset-elevated/preview.gif)
 
-## Candidate models
+## Stage 1 model families
 
-The target machine has an NVIDIA GeForce RTX 3050 Laptop GPU with 4 GiB of VRAM. Its WSL environment has roughly 3.7 GiB of host memory and 1 GiB of swap. The decision column distinguishes local runs from research candidates.
+This stage has three public models from independent author teams. A different checkpoint, input scene or camera path is another experiment within the same family.
 
-| Candidate | Evidence and input | Decision for this GPU |
+| Model | Generative method and output | Laptop status |
 | --- | --- | --- |
-| FlashRender | Camera-controlled video MeanFlow. The authors publish the source, three checkpoints, a bear clip and a four-call sampler. The Stage 2 checkpoint is a 1.58 GB update to a 3.23 GB base. [Code](https://github.com/byeongjun-park/FlashRender) · [Weights](https://huggingface.co/byeongjun-park/FlashRender) | Ran on this laptop with known poses, supplied captions, stage-by-stage CUDA inference and memory-mapped weights. |
-| FlowR | ICCV 2025 highlight. Flow matching refines sparse Gaussian-splat renders with camera rays. [Paper and authors’ code](https://github.com/tobiasfshr/flowr) | Consider the generation stage on prepared renders. Reconstructing a new scene with the standard full pipeline also involves scene fitting. |
-| GeodesicNVS | CVPR 2026. Pose-conditioned data-to-data flow for novel views. [Paper](https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_GeodesicNVS_Probability_Density_Geodesic_Flow_Matching_for_Novel_View_Synthesis_CVPR_2026_paper.pdf) · [Authors’ project](https://xuqinwang.github.io/geodesicNVS.github.io/) | Good paper match. A usable official pretrained checkpoint was not verified in the linked release. |
-| Zero-1-to-3 | ICCV 2023. A single object image plus relative camera elevation, azimuth and distance condition a latent diffusion model. [Authors’ project](https://zero123.cs.columbia.edu/) | Plausible fallback at 256 pixels with components loaded separately. A different generative method from MeanFlow. |
-| Generative Camera Dolly | ECCV 2024 oral. A video and relative camera transform condition Stable Video Diffusion. [Authors’ project](https://gcd.cs.columbia.edu/) | Strong video reference, lower priority than an actual flow-based run on this machine. |
-| ViewCrafter | Video diffusion with camera control. The authors list 18.3 GB for a 16-frame preset. [Authors’ memory table](https://github.com/Drexubery/ViewCrafter) | The published preset exceeds this laptop’s VRAM. |
+| FlashRender, Byeongjun Park and colleagues | Camera-controlled video MeanFlow. Takes source frames and a target camera trajectory. [Paper and authors’ project](https://byeongjun-park.github.io/FlashRender/) · [Weights](https://huggingface.co/byeongjun-park/FlashRender) | Completed two non-driving scenes. The coffee run was repeated from a clean Git clone on the same laptop. The MP4, GIF and final PNG hashes all matched. |
+| ReCamMaster, Jianhong Bai and colleagues at KwaiVGI and partner institutions | Rectified-flow video retake with a pretrained camera-conditioned Wan model. ICCV 2025 oral and best paper finalist. The authors describe their open checkpoint as a reference implementation of the paper. [Authors’ paper and code](https://github.com/KwaiVGI/ReCamMaster) · [Checkpoint](https://huggingface.co/KwaiVGI/ReCamMaster-Wan2.1) | Preparing the released 832 × 480 camera path and shorter input clip for 4 GiB VRAM. |
+| Zero123++ v1.1, SUDO-AI | Image-conditioned multi-view diffusion. One isolated object photo produces six fixed-angle images in one grid. [Authors’ code](https://github.com/SUDO-AI-3D/zero123plus) · [Checkpoint](https://huggingface.co/sudo-ai/zero123plus-v1.1) | Preparing the weights for the six-view run. |
+
+The separate driving stage uses real synchronized vehicle sensors. The FlashRender PandaSet clip above was an initial monocular transfer experiment.
 
 ## Driving-specific candidates
 
