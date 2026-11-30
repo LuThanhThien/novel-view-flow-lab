@@ -28,6 +28,8 @@ from scene import json_file
 
 def run(args):
     cfg = json_file(args.experiment)
+    if args.buffered:
+        cfg["weight_paging"] = "buffered"
     if args.steps is not None:
         if args.steps < 1:
             raise ValueError("Sampling steps must be positive")
@@ -41,6 +43,15 @@ def run(args):
         or len(camera["source_frames"]) != n
     ):
         raise ValueError("Invalid window or source sequence length")
+    stride = args.frame_stride
+    if stride < 1 or (n - 1) % stride:
+        raise ValueError("Frame stride must exactly span the full measured drive")
+    indices = list(range(0, n, stride))
+    n = len(indices)
+    if (n - 1) % (window - 1):
+        raise ValueError("Subsampled frames must fit whole overlapping windows")
+    cfg["target_frame_stride"] = stride
+    cfg["batch_guidance"] = args.batch_guidance
     if args.output.exists():
         raise FileExistsError(args.output)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -53,6 +64,9 @@ def run(args):
             + torch.cuda.get_device_name()
             + str(args.resident_blocks)
             + str(cfg["steps"])
+            + str(cfg.get("weight_paging", "tensor"))
+            + str(stride)
+            + str(args.batch_guidance)
         ).encode()
         + args.experiment.read_bytes()
         + Path(__file__).read_bytes()
@@ -83,8 +97,8 @@ def run(args):
         if ctx is None:
             ctx = text_context(weights, cfg)
         pipe = StreetNVSPipeline(device="cuda", torch_dtype=DTYPE)
-        sel = slice(begin, begin + window)
-        ref = camera["source_frames"][begin]
+        sel = indices[begin : begin + window]
+        ref = camera["source_frames"][sel[0]]
         images = [load_image(data / f"{cam}-{ref}.png") for cam in CAMERAS]
         first = (
             images[0]
@@ -92,13 +106,13 @@ def run(args):
             else load_image(work / f"window-{j - 1}" / f"{window - 1:03d}.png")
         )
         poses = dict(
-            target_c2w_m=camera["target_c2w_m"][sel],
-            target_Ks=camera["target_Ks"][sel],
+            target_c2w_m=[camera["target_c2w_m"][i] for i in sel],
+            target_Ks=[camera["target_Ks"][i] for i in sel],
             reference_c2w_m=camera["reference_poses"][str(ref)],
             reference_K=camera["reference_K"],
         )
         conds = [
-            [load_image(data / f"{kind}-{i}.png") for i in range(begin, begin + window)]
+            [load_image(data / f"{kind}-{i}.png") for i in sel]
             for kind in ("rgb", "mask", "depth")
         ]
         sample_cfg = dict(cfg, frames=window, seed=cfg["seed"] + j)
@@ -142,9 +156,10 @@ def run(args):
         stage = Path(temp) / "complete"
         stage.mkdir()
         preview = []
-        fps = camera["fps"]
-        start_preview = cfg["rise_frames"] + 10
-        preview_end = start_preview + round(4.5 * fps)
+        fps = (n - 1) / camera["elapsed_drive_seconds"]
+        start_preview = min(n - 1, round((cfg["rise_frames"] + 10) / stride))
+        preview_end = min(n, start_preview + round(4.5 * fps))
+        gif_stride = 1 if fps < 5 else 2
         with ExitStack() as stack:
             writers = [
                 stack.enter_context(
@@ -165,20 +180,23 @@ def run(args):
                     j -= 1
                 k = i - starts[j]
                 frame = load_image(work / f"window-{j}" / f"{k:03d}.png")
-                ref = camera["source_frames"][i]
+                ref = camera["source_frames"][indices[i]]
                 pair = comparison(
                     [load_image(data / f"{cam}-{ref}.png") for cam in CAMERAS], frame
                 )
                 writers[0].append_data(np.array(frame))
                 writers[1].append_data(np.array(pair))
-                if start_preview <= i < preview_end and (i - start_preview) % 2 == 0:
+                if (
+                    start_preview <= i < preview_end
+                    and (i - start_preview) % gif_stride == 0
+                ):
                     preview.append(pair)
         preview[0].save(
             stage / "preview.gif",
             save_all=True,
             append_images=preview[1:],
             loop=0,
-            duration=round(2000 / fps),
+            duration=round(1000 * gif_stride / fps),
         )
         record = dict(
             experiment=cfg,
@@ -194,15 +212,19 @@ def run(args):
             window_runs=records,
             flow_model_calls=cfg["steps"]
             * len(starts)
+            * (1 if cfg["guidance"] == 1 or args.batch_guidance else 2),
+            vector_predictions=cfg["steps"]
+            * len(starts)
             * (1 if cfg["guidance"] == 1 else 2),
+            target_frames_in_drive=[cfg["start"] + i for i in indices],
             seconds_including_model_loads=sum(r["seconds"] for r in records),
             peak_torch_allocated_mib=max(r["peak_mib"] for r in records),
-            input_measurements=len(camera["sensor_ids"]),
+            input_measurements=len({camera["source_frames"][i] for i in indices}),
             dataset_interval_seconds=camera["elapsed_drive_seconds"],
             start_timestamp=camera["start_timestamp"],
             end_timestamp=camera["end_timestamp"],
             playback_fps=fps,
-            measurement_frame_ids=camera["sensor_ids"],
+            measurement_frame_ids=sorted({camera["source_frames"][i] for i in indices}),
             rgb_points_by_camera=camera["colored_points_by_camera"],
             geometry_inputs_sha256=camera["fingerprint"],
             pose_samples=camera["measured_ego_poses"],
@@ -231,6 +253,22 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     p.add_argument("--experiment", type=Path, default=PRESET)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--frame-stride",
+        type=int,
+        default=1,
+        help="Sample every Nth target pose at its true playback cadence",
+    )
+    p.add_argument(
+        "--batch-guidance",
+        action="store_true",
+        help="Evaluate conditional and unconditional predictions together per flow step",
+    )
+    p.add_argument(
+        "--buffered",
+        action="store_true",
+        help="Reuse one contiguous host/device buffer for paged transformer blocks",
+    )
     p.add_argument(
         "--steps", type=int, help="Sampling steps per window, overriding the preset"
     )

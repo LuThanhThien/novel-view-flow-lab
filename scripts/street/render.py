@@ -1,6 +1,7 @@
 """Render a virtual chase camera with the released StreetNVS weights on PandaSet."""
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 from pathlib import Path
@@ -25,6 +26,7 @@ from streetnvs.pipeline_units import (
     StreetNVSUnit_ReferenceLatents,
     StreetNVSUnit_COND,
 )
+from block_reader import BlockReader
 from scene import DEFAULT_CACHE, ROOT, SENSORS, json_file, rgb_image
 from streaming import DTYPE, encode_tokens, mapped, release
 from infer import write_outputs
@@ -101,7 +103,7 @@ def vae_model(weights):
     return model.eval().to(device="cuda", dtype=DTYPE)
 
 
-def load_denoiser(checkpoint, h, w, resident):
+def load_denoiser(checkpoint, h, w, resident, reader=None):
     with init_empty_weights():
         model = StreetNVSModel(h, w)
         model = inject_adapter_in_model(
@@ -140,6 +142,8 @@ def load_denoiser(checkpoint, h, w, resident):
         prefix = f"geo_dit_blocks.{i}"
         if i < resident:
             load_part(block, prefix)
+        elif reader is not None:
+            reader.attach(block, i)
         else:
             block.register_forward_pre_hook(before(prefix))
             block.register_forward_hook(after)
@@ -197,18 +201,25 @@ def sample_window(pipe, cfg, cams, nref, weights, ctx, resident_blocks, conditio
     pipe.scheduler.set_timesteps(steps, denoising_strength=1.0, shift=5.0)
     print("Loading the released StreetNVS denoiser with block paging", flush=True)
     # pread materializes only the selected block's tensors on the host.
-    with safe_open(
-        str(weights / "streetnvs.safetensors"),
-        framework="pt",
-        device="cpu",
-        backend="pread",
-    ) as ckpt:
-        pipe.geo_dit = load_denoiser(ckpt, h, w, resident_blocks)
+    path = weights / "streetnvs.safetensors"
+    with ExitStack() as resources:
+        ckpt = resources.enter_context(
+            safe_open(str(path), framework="pt", device="cpu", backend="pread")
+        )
+        reader = None
+        if cfg.get("weight_paging") == "buffered":
+            reader = BlockReader(resources.enter_context(path.open("rb", buffering=0)))
+        pipe.geo_dit = load_denoiser(ckpt, h, w, resident_blocks, reader)
         attn = pipe.geo_dit.geo_dit_blocks[0].cam_self_attn
         camera = camera_tokens(
             cams, n, w, h, attn.patches_y, attn.patches_x, pipe.device, pipe.torch_dtype
         )
         del attn
+        batched = cfg.get("batch_guidance", False) and cfg["guidance"] != 1
+        if batched:
+            camera["viewmats"] = camera["viewmats"].expand(2, -1, -1, -1)
+            camera["cam_emb"] = camera["cam_emb"].expand(2, -1, -1)
+            cond_context = cond_context.expand(2, -1, -1, -1, -1)
         args_model = dict(
             cond_context=cond_context,
             control_camera_dit_input=camera,
@@ -217,18 +228,29 @@ def sample_window(pipe, cfg, cams, nref, weights, ctx, resident_blocks, conditio
         for i, t in enumerate(pipe.scheduler.timesteps):
             ts = t[None].to(device="cuda", dtype=DTYPE)
             print(f"StreetNVS flow step {i + 1}/{steps} on {device}", flush=True)
-            pos = model_fn_wan_video(pipe.geo_dit, latents, ts, ctx[0:1], **args_model)
-            if cfg["guidance"] != 1:
-                neg = model_fn_wan_video(
-                    pipe.geo_dit, latents, ts, ctx[1:2], **args_model
-                )
+            if batched:
+                pos, neg = model_fn_wan_video(
+                    pipe.geo_dit,
+                    latents.expand(2, -1, -1, -1, -1),
+                    ts,
+                    ctx,
+                    **args_model,
+                ).chunk(2)
                 prediction = neg + cfg["guidance"] * (pos - neg)
             else:
-                prediction = pos
+                prediction = model_fn_wan_video(
+                    pipe.geo_dit, latents, ts, ctx[0:1], **args_model
+                )
+                if cfg["guidance"] != 1:
+                    neg = model_fn_wan_video(
+                        pipe.geo_dit, latents, ts, ctx[1:2], **args_model
+                    )
+                    prediction = neg + cfg["guidance"] * (prediction - neg)
             latents = pipe.scheduler.step(prediction, t, latents)
             latents[:, :, :nref] = refs
             latents[:, :, nref : nref + 1] = first_frame
         pipe.geo_dit = None
+        del reader
     del args_model, camera, cond_context, refs, first_frame
     release()
     print("Decoding StreetNVS target latents", flush=True)
