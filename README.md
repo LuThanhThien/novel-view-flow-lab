@@ -111,9 +111,10 @@ Use the StreetNVS environment from above. The model-specific download includes a
 .venv-street/bin/python scripts/street/prepare_weights.py
 .venv-street/bin/python scripts/street/kitti_data.py
 .venv-street/bin/python scripts/street/kitti_scene.py
+.venv-street/bin/python scripts/street/kitti_video.py --output work/kitti360-inputs.mp4
 .venv-street/bin/python scripts/street/kitti_render.py --output work/kitti360-chase
 ```
 
-The four-camera KITTI-360 subset samples one in five timestamps. Native-rate camera poses supply the intermediate requested views. Moving objects are observed only at the sensor subset rate. The model was released with a Waymo example at 832 × 480. This transfer uses 320 × 192 and GPU weight paging for the 4 GiB laptop.
+The input inspection video shows four camera feeds beside the sparse RGB geometry presented to the network. All 321 poses in this interval were measured. The front camera travels 273.3 m, and the largest timestamp offset among the measured sensor frames is 2.03 ms. The four-camera KITTI-360 subset samples one in five timestamps. Native-rate camera poses supply the intermediate requested views. Moving objects are observed only at the sensor subset rate. The model was released with a Waymo example at 832 × 480. This transfer uses 320 × 192 and GPU weight paging for the 4 GiB laptop.
 
 **Data credit.** Yiyi Liao, Jun Xie and Andreas Geiger, *KITTI-360*. Generated KITTI-360 previews and comparisons use the source dataset’s CC BY-NC-SA 3.0 license. [Dataset documentation](https://www.cvlibs.net/datasets/kitti-360/documentation.php) · [Four-camera subset](https://huggingface.co/datasets/danny042/KITTI-360-fisheye) · [License](https://creativecommons.org/licenses/by-nc-sa/3.0/) · [StreetNVS authors](https://github.com/StreetNVS/StreetNVS)

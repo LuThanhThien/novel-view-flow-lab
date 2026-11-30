@@ -10,7 +10,6 @@ import time
 
 import imageio.v2 as imageio
 import numpy as np
-from PIL import Image, ImageDraw
 import torch
 
 from kitti_data import CAMERAS, DEFAULT_CACHE, PRESET
@@ -23,28 +22,8 @@ from render import (
     text_context,
     view_calibration,
 )
+from kitti_video import comparison, load_image
 from scene import json_file
-
-
-def load_image(path):
-    with Image.open(path) as im:
-        return im.convert("RGB")
-
-
-def comparison(refs, output):
-    w, h = output.size
-    canvas = Image.new("RGB", (2 * w, h + 20))
-    draw = ImageDraw.Draw(canvas)
-    labels = ("Front L", "Front R", "Side L", "Side R")
-    for k, (im, name) in enumerate(zip(refs, labels, strict=True)):
-        x, y = k % 2 * (w // 2), k // 2 * (h // 2)
-        canvas.paste(im.resize((w // 2, h // 2), Image.Resampling.LANCZOS), (x, y))
-        draw.rectangle([x, y, x + 46, y + 13], fill=(18, 18, 18))
-        draw.text((x + 2, y), name, fill="white")
-    canvas.paste(output, (w, 0))
-    draw.text((3, h + 2), "KITTI-360 | measured cameras", fill="white")
-    draw.text((w + 3, h + 2), "StreetNVS | generated chase view", fill="white")
-    return canvas
 
 
 def run(args):
